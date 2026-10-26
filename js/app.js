@@ -2382,7 +2382,7 @@
   }
 
   // ---- tie sheet: tap a tie for both legs, both lineups, and who carried it ----
-  const tieView = { key: null, view: "1" };
+  const tieView = { key: null, view: "1", sort: "total", dir: -1 };
   function tieByKey(key) { for (const lv of state.cupLevels || []) for (const t of lv.ties) if (t.real && t.key === key) return { t, round: lv.name }; return null; }
   function openTie(key) {
     const hit = tieByKey(key);
@@ -2394,7 +2394,9 @@
       dlg.addEventListener("click", (e) => {
         if (e.target === dlg || e.target.closest(".pd__close")) { dlg.close(); return; }
         const v = e.target.closest("[data-tieview]");
-        if (v) { tieView.view = v.dataset.tieview; renderTie(); }
+        if (v) { tieView.view = v.dataset.tieview; renderTie(); return; }
+        const so = e.target.closest("[data-tiesort]");
+        if (so) { const k = so.dataset.tiesort; tieView.dir = tieView.sort === k ? -tieView.dir : (k === "name" ? 1 : -1); tieView.sort = k; renderTie(); }
       });
       dlg.addEventListener("close", () => { if (location.hash.startsWith("#tie-")) history.replaceState(null, "", location.pathname + location.search); });
     }
@@ -2429,9 +2431,13 @@
       const col = (id) => {
         const by = {};
         played.forEach((l) => squad(id, l).xi.forEach((p) => { const x = (by[p.pid] ||= { pid: p.pid, name: p.name, legs: {} }); x.legs[l.leg] = p.pts; }));
-        const list = Object.values(by).map((x) => ({ ...x, total: Object.values(x.legs).reduce((s2, v) => s2 + v, 0) })).sort((x, y) => y.total - x.total);
+        // sorted by the chosen column (a leg he didn't start counts as lowest); ties broken by total
+        const sv = (x) => (tieView.sort === "total" ? x.total : tieView.sort === "name" ? 0 : x.legs[tieView.sort] ?? -Infinity);
+        const list = Object.values(by).map((x) => ({ ...x, total: Object.values(x.legs).reduce((s2, v) => s2 + v, 0) }))
+          .sort((x, y) => (tieView.sort === "name" ? surname(x.pid, x.name).localeCompare(surname(y.pid, y.name)) * tieView.dir : (sv(x) - sv(y)) * tieView.dir || y.total - x.total));
         return `<section class="tie-both__col"><h3>${crest(state.byRoster[id])}${club(state.byRoster[id])} <b>${num(t.agg[id] || 0)}</b></h3>
-          <table class="tie-both__t"><thead><tr><th scope="col">Player</th>${legs.map((l) => `<th scope="col">L${l.leg}</th>`).join("")}<th scope="col">Total</th></tr></thead>
+          <table class="tie-both__t"><thead><tr>${[["name", "Player"], ...legs.map((l) => [String(l.leg), `L${l.leg}`]), ["total", "Total"]].map(([k, lab]) => { const on = tieView.sort === k;
+            return `<th scope="col" aria-sort="${on ? (tieView.dir < 0 ? "descending" : "ascending") : "none"}"><button type="button" data-tiesort="${k}" class="${on ? "is-sorted" : ""}">${lab}${on ? (tieView.dir < 0 ? " ▾" : " ▴") : ""}</button></th>`; }).join("")}</tr></thead>
           <tbody>${list.map((x) => `<tr><th scope="row"><span class="pdb-photo" data-photo="${esc(x.pid)}"><span>${esc(initials(x.name))}</span></span>${plink(x.pid, surname(x.pid, x.name))}</th>${legs.map((l) => `<td>${x.legs[l.leg] != null ? num(x.legs[l.leg]) : "–"}</td>`).join("")}<td><b>${num(x.total)}</b></td></tr>`).join("")}</tbody></table></section>`;
       };
       return played.length ? `<div class="tie-both">${col(a)}${col(b)}</div><p class="chart-note">Every starter across both legs; "–" means he didn't start that leg.</p>` : `<p class="pending-note">No legs played yet.</p>`;

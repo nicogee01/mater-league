@@ -2962,4 +2962,10 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 .tie-dlg { width: min(980px, calc(100vw - 32px)); }
 #tieDlgBody { padding: var(--s5) var(--s5) var(--s5); }
 @media (max-width: 560px) { #tieDlgBody { padding: var(--s4) var(--s3) var(--s4); } }
+<<<<<<< HEAD
 >>>>>>> f81367c (Tie sheet: inner padding so nothing touches the edge)
+=======
+.tie-both__t thead button { all: unset; cursor: pointer; padding: 2px 0; }
+.tie-both__t thead button:hover, .tie-both__t thead button.is-sorted { color: var(--ink); }
+.tie-both__t thead button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+>>>>>>> 3ac688d (Tie sheet: sortable both-legs tables (Player by surname, each leg, Total))
