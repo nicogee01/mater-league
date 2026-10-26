@@ -2273,19 +2273,20 @@
   // ---------- McQUEEN CUP ----------
   // made-up draw and scores for the local preview (cup.html?mockcup); every leg "played"
   function mockCupRows() {
-    const T = (u) => rosterOf(u);
-    const ties = [
-      ["Quarterfinals", 1, [19, 25], "austinclifton", "KingAbes", [[112.5, 88.25], [97.75, 103.5]]],
-      ["Quarterfinals", 2, [20, 26], "treyclif3", "GlenM22", [[101.25, 99.0], [118.5, 92.75]]],
-      ["Quarterfinals", 3, [22, 28], "officialmaje", "BottomCap", [[86.0, 121.25], [134.75, 90.5]]],
-      ["Quarterfinals", 4, [23, 29], "nicog01", "nictrn", [[109.5, 94.25], [88.75, 96.0]]],
-      ["Semifinals", 1, [31, 34], "austinclifton", "treyclif3", [[96.25, 104.0], [111.75, 108.5]]],
-      ["Semifinals", 2, [32, 35], "officialmaje", "nicog01", [[92.5, 117.25], [104.0, 99.75]]],
-      ["Final", 1, [37, 38], "treyclif3", "nicog01", [[103.75, 119.5], [126.25, 104.0]]],
-    ];
-    const rows = [];
-    for (const [round, tie, weeks, a, b, scores] of ties) weeks.forEach((week, i) => rows.push({ round, leg: i + 1, week, tie, a: T(a), b: T(b), aPts: scores[i][0], bPts: scores[i][1], played: true }));
-    // the calendar runs in gameweek order; within a leg, ties keep their draw order
+    const T = (u) => rosterOf(u), rows = [];
+    const real = [...new Set(state.results.map((m) => m.week))].sort((x, y) => x - y);
+    let n = 0;
+    const stand = () => real[n++ % real.length];   // the real gameweek a made-up leg borrows its scores and XIs from
+    const play = (round, tie, weeks, a, b) => {
+      const legs = weeks.map((week, i) => { const lw = stand(); return { round, leg: i + 1, week, tie, a, b, aPts: weekScore(a, lw) || 0, bPts: weekScore(b, lw) || 0, played: true, lineupWeek: lw }; });
+      rows.push(...legs);
+      const ta = legs.reduce((t, l) => t + l.aPts, 0), tb = legs.reduce((t, l) => t + l.bPts, 0);
+      return ta >= tb ? a : b;
+    };
+    const qf = [["austinclifton", "KingAbes", [19, 25]], ["treyclif3", "GlenM22", [20, 26]], ["officialmaje", "BottomCap", [22, 28]], ["nicog01", "nictrn", [23, 29]]]
+      .map(([a, b, w], i) => play("Quarterfinals", i + 1, w, T(a), T(b)));
+    const sf = [play("Semifinals", 1, [31, 34], qf[0], qf[1]), play("Semifinals", 2, [32, 35], qf[2], qf[3])];
+    play("Final", 1, [37, 38], sf[0], sf[1]);
     return rows.sort((x, y) => x.week - y.week);
   }
   const ROUND_BY_TIES = { 8: "Round of 16", 4: "Quarterfinals", 2: "Semifinals", 1: "Final" };
@@ -2321,6 +2322,7 @@
         const known = l1 ? [l1.a, l1.b].map((id) => (state.byRoster[id] ? id : null)) : [null, null];
         return { real: false, weeks, known };
       });
+      real.forEach((t, i) => (t.key = `${(ROUND_SHORT[name] || name).toLowerCase().replace(/\s+/g, "")}${i + 1}`));
       levels.push({ name, ties: [...real, ...tbd] });
     }
     levels.forEach((lv) => lv.ties.forEach((t) => {
@@ -2353,7 +2355,7 @@
       : `Leg ${l.leg}: ${num(l.aPts)}–${num(l.bPts)}`)).join(" · ");
     const meta = t.complete ? (t.winner ? `Won on aggregate · ${legs}` : `Level on aggregate · ${legs}`)
       : t.legs.length < 2 ? `${legs} · Leg 2 to come` : legs;
-    return `<div class="tie">${t.ids.map((id) => `<div class="tie__row ${t.winner === id ? "is-win" : t.winner ? "is-out" : ""}">
+    return `<div class="tie tie--open" role="button" tabindex="0" data-tie="${esc(t.key || "")}" aria-label="Open ${esc(clubText(state.byRoster[t.ids[0]]))} v ${esc(clubText(state.byRoster[t.ids[1]]))}: both legs and lineups">${t.ids.map((id) => `<div class="tie__row ${t.winner === id ? "is-win" : t.winner ? "is-out" : ""}">
         ${crest(state.byRoster[id])}<span class="tie__name">${clubById(id)}${t.winner === id ? `<span class="visually-hidden"> (through)</span>` : ""}</span>
         <span class="tie__agg">${num(t.agg[id])}</span>${t.winner === id ? CHECK : ""}</div>`).join("")}
       <p class="tie__meta">${meta}</p></div>`;
@@ -2378,6 +2380,84 @@
       </li>`;
     }).join("");
   }
+
+  // ---- tie sheet: tap a tie for both legs, both lineups, and who carried it ----
+  const tieView = { key: null, view: "1" };
+  function tieByKey(key) { for (const lv of state.cupLevels || []) for (const t of lv.ties) if (t.real && t.key === key) return { t, round: lv.name }; return null; }
+  function openTie(key) {
+    const hit = tieByKey(key);
+    if (!hit) return;
+    let dlg = $("#tieDlg");
+    if (!dlg) {
+      document.body.insertAdjacentHTML("beforeend", `<dialog class="pd tie-dlg" id="tieDlg" aria-labelledby="tieDlgTitle"><button type="button" class="pd__close" aria-label="Close">×</button><div id="tieDlgBody"></div></dialog>`);
+      dlg = $("#tieDlg");
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg || e.target.closest(".pd__close")) { dlg.close(); return; }
+        const v = e.target.closest("[data-tieview]");
+        if (v) { tieView.view = v.dataset.tieview; renderTie(); }
+      });
+      dlg.addEventListener("close", () => { if (location.hash.startsWith("#tie-")) history.replaceState(null, "", location.pathname + location.search); });
+    }
+    tieView.key = key;
+    const played = hit.t.legs.filter((l) => l.played !== false);
+    tieView.view = played.length ? String(played[played.length - 1].leg) : "1";
+    renderTie();
+    if (!dlg.open) dlg.showModal();
+    history.replaceState(null, "", `${location.pathname}${location.search}#tie-${key}`);
+  }
+  function renderTie() {
+    const hit = tieByKey(tieView.key), body = $("#tieDlgBody");
+    if (!hit || !body) return;
+    const { t, round } = hit, [a, b] = t.ids, A = state.byRoster[a], B = state.byRoster[b];
+    const legs = [...t.legs].sort((x, y) => x.leg - y.leg), played = legs.filter((l) => l.played !== false);
+    const total = (t.agg[a] || 0) + (t.agg[b] || 0), share = total ? (t.agg[a] / total) * 100 : 50;
+    const lead = t.agg[a] === t.agg[b] ? "Level on aggregate" : `${club(t.agg[a] > t.agg[b] ? A : B)} ${t.complete ? "win" : "lead"} by ${num(Math.abs(t.agg[a] - t.agg[b]))}${t.complete ? " on aggregate" : ` after Leg ${played.length}`}`;
+    const pts = (l, id) => (l.a === id ? l.aPts : l.bPts);
+    const squad = (id, l) => squadFor(id, l.lineupWeek || l.week);
+    const legView = (l) => {
+      if (l.played === false) return `<p class="pending-note">Leg ${l.leg} is Gameweek ${l.week}. Lineups appear once it's played.</p>`;
+      const sa = squad(a, l), sb = squad(b, l), all = [...sa.xi, ...sb.xi];
+      const pa = pts(l, a), pb = pts(l, b), winSide = pa >= pb ? sa : sb;
+      const motm = winSide.xi.length ? winSide.xi.reduce((x, y) => (y.pts > x.pts ? y : x)) : null;
+      return `<p class="tie-leg__score"><span class="${pa > pb ? "is-win" : ""}">${club(A)} <b>${num(pa)}</b></span><i>–</i><span class="${pb > pa ? "is-win" : ""}"><b>${num(pb)}</b> ${club(B)}</span></p>
+        ${motm ? `<p class="mu-card__motm"><span>Man of the match</span> ${plink(motm.pid, motm.name)} <b>${num(motm.pts)}</b></p>` : ""}
+        ${all.length ? `<div class="mu-sheets"><section class="mu-sheet" aria-label="${esc(A.name)} team sheet">${renderSheet(sa, motm)}</section><section class="mu-sheet" aria-label="${esc(B.name)} team sheet">${renderSheet(sb, motm)}</section></div>`
+          : `<p class="mu-card__none">Starting XIs for this leg aren't logged.</p>`}`;
+    };
+    // both legs: every starter, his points in each leg and the total, best first
+    const both = () => {
+      const col = (id) => {
+        const by = {};
+        played.forEach((l) => squad(id, l).xi.forEach((p) => { const x = (by[p.pid] ||= { pid: p.pid, name: p.name, legs: {} }); x.legs[l.leg] = p.pts; }));
+        const list = Object.values(by).map((x) => ({ ...x, total: Object.values(x.legs).reduce((s2, v) => s2 + v, 0) })).sort((x, y) => y.total - x.total);
+        return `<section class="tie-both__col"><h3>${crest(state.byRoster[id])}${club(state.byRoster[id])} <b>${num(t.agg[id] || 0)}</b></h3>
+          <table class="tie-both__t"><thead><tr><th scope="col">Player</th>${legs.map((l) => `<th scope="col">L${l.leg}</th>`).join("")}<th scope="col">Total</th></tr></thead>
+          <tbody>${list.map((x) => `<tr><th scope="row"><span class="pdb-photo" data-photo="${esc(x.pid)}"><span>${esc(initials(x.name))}</span></span>${plink(x.pid, surname(x.pid, x.name))}</th>${legs.map((l) => `<td>${x.legs[l.leg] != null ? num(x.legs[l.leg]) : "–"}</td>`).join("")}<td><b>${num(x.total)}</b></td></tr>`).join("")}</tbody></table></section>`;
+      };
+      return played.length ? `<div class="tie-both">${col(a)}${col(b)}</div><p class="chart-note">Every starter across both legs; "–" means he didn't start that leg.</p>` : `<p class="pending-note">No legs played yet.</p>`;
+    };
+    const view = tieView.view, cur = view === "both" ? null : legs.find((l) => String(l.leg) === view);
+    body.innerHTML = `
+      <header class="tie-head">
+        <p class="eyebrow">McQueen Cup · ${esc(round)}</p>
+        <h2 class="visually-hidden" id="tieDlgTitle">${esc(A.name)} v ${esc(B.name)}</h2>
+        <div class="tie-head__clubs">
+          <span class="tie-head__club${t.winner === a ? " is-win" : ""}">${crest(A, "lg")}<b>${club(A)}</b></span>
+          <span class="tie-head__agg"><b>${num(t.agg[a] || 0)}</b><i>–</i><b>${num(t.agg[b] || 0)}</b><small>aggregate</small></span>
+          <span class="tie-head__club${t.winner === b ? " is-win" : ""}">${crest(B, "lg")}<b>${club(B)}</b></span>
+        </div>
+        <div class="tie-head__bar" role="img" aria-label="${esc(lead)}"><span style="width:${share.toFixed(1)}%"></span></div>
+        <p class="tie-head__lead">${lead}</p>
+      </header>
+      <div class="filters tie-tabs" role="group" aria-label="Which leg">
+        ${legs.map((l) => `<button type="button" class="chip${view === String(l.leg) ? " is-active" : ""}" data-tieview="${l.leg}" aria-pressed="${view === String(l.leg)}">Leg ${l.leg}<small> · GW${l.week}</small></button>`).join("")}
+        <button type="button" class="chip${view === "both" ? " is-active" : ""}" data-tieview="both" aria-pressed="${view === "both"}">Both legs</button>
+      </div>
+      <div class="tie-body">${cur ? legView(cur) : both()}</div>`;
+    loadPhotos($$("[data-photo]", body).map((e) => e.dataset.photo), body);
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest(".tie--open[data-tie]"); if (t && t.dataset.tie) openTie(t.dataset.tie); });
+  document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest(".tie--open[data-tie]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTie(t.dataset.tie); } });
 
   // bracket connector lines: each pair of ties joins the tie it feeds in the next round
   function drawBracketLines() {
@@ -2441,6 +2521,8 @@
     }).join("");
     requestAnimationFrame(drawBracketLines);
     if (document.fonts) document.fonts.ready.then(drawBracketLines);
+    const h = location.hash.match(/^#tie-(\w+)/);
+    if (h && tieByKey(h[1]) && !($("#tieDlg") && $("#tieDlg").open)) openTie(h[1]);
   }
 
   // ---------- VICTORY ROAD ----------
@@ -4829,7 +4911,7 @@
     try {
       const [league, users, rosters, sportState, matchRows, cupRows, emblems, lineupRows, fixtureRows] = await Promise.all([
         get(`/league/${LEAGUE_ID}`), get(`/league/${LEAGUE_ID}/users`), get(`/league/${LEAGUE_ID}/rosters`), get(`/state/${SPORT}`).catch(() => ({})),
-        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") ? getCSV("data/lineups.csv") : [],
+        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") || $("#bracket") ? getCSV("data/lineups.csv") : [],
         $("#muList") || $("#prResults") ? getCSV("data/fixtures.csv") : [],
       ]);
       state.lineups = lineupRows;
