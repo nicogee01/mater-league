@@ -2271,6 +2271,23 @@
   bindRecords();
 
   // ---------- McQUEEN CUP ----------
+  // made-up draw and scores for the local preview (cup.html?mockcup); every leg "played"
+  function mockCupRows() {
+    const T = (u) => rosterOf(u);
+    const ties = [
+      ["Quarterfinals", 1, [19, 25], "austinclifton", "KingAbes", [[112.5, 88.25], [97.75, 103.5]]],
+      ["Quarterfinals", 2, [20, 26], "treyclif3", "GlenM22", [[101.25, 99.0], [118.5, 92.75]]],
+      ["Quarterfinals", 3, [22, 28], "officialmaje", "BottomCap", [[86.0, 121.25], [134.75, 90.5]]],
+      ["Quarterfinals", 4, [23, 29], "nicog01", "nictrn", [[109.5, 94.25], [88.75, 96.0]]],
+      ["Semifinals", 1, [31, 34], "austinclifton", "treyclif3", [[96.25, 104.0], [111.75, 108.5]]],
+      ["Semifinals", 2, [32, 35], "officialmaje", "nicog01", [[92.5, 117.25], [104.0, 99.75]]],
+      ["Final", 1, [37, 38], "treyclif3", "nicog01", [[103.75, 119.5], [126.25, 104.0]]],
+    ];
+    const rows = [];
+    for (const [round, tie, weeks, a, b, scores] of ties) weeks.forEach((week, i) => rows.push({ round, leg: i + 1, week, tie, a: T(a), b: T(b), aPts: scores[i][0], bPts: scores[i][1], played: true }));
+    // the calendar runs in gameweek order; within a leg, ties keep their draw order
+    return rows.sort((x, y) => x.week - y.week);
+  }
   const ROUND_BY_TIES = { 8: "Round of 16", 4: "Quarterfinals", 2: "Semifinals", 1: "Final" };
   function buildCup() {
     const rows = state.cupRows || [];
@@ -4830,6 +4847,8 @@
       state.results = loadResults(matchRows);
       state.fixtures = (fixtureRows || []).map((r) => ({ week: +r.week, home: rosterOf(r.home), away: rosterOf(r.away) })).filter((m) => m.week && m.home && m.away);
       state.cupRows = loadCupRows(cupRows);
+      // local preview only (never on the live site): cup.html?mockcup shows a made-up draw and results to the final
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("mockcup")) state.cupRows = mockCupRows();
       state.hasResults = state.results.length > 0;
       deriveFromResults();
       state.rankHistory = buildRankHistory();
