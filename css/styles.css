@@ -2956,4 +2956,10 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 .tie-both__t tbody th { text-align: left; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .tie-both__t thead th:first-child { text-align: left; }
 .tie-both__t .pdb-photo { width: 26px; height: 26px; flex: none; }
+<<<<<<< HEAD
 >>>>>>> cea50f7 (McQueen Cup: tie sheet (tap a tie: aggregate, Leg 1 / Leg 2 lineups, both-legs player totals; #tie-qf1 links))
+=======
+.tie-dlg { width: min(980px, calc(100vw - 32px)); }
+#tieDlgBody { padding: var(--s5) var(--s5) var(--s5); }
+@media (max-width: 560px) { #tieDlgBody { padding: var(--s4) var(--s3) var(--s4); } }
+>>>>>>> f81367c (Tie sheet: inner padding so nothing touches the edge)
