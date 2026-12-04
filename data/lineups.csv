@@ -2070,7 +2070,7 @@ week,manager,slot,player_id,player,pts,proj,min
 13,nicog01,MID,1806,Elliot Anderson,3.5,9.01,75
 13,nicog01,MID,7590,Johan Manzambi,5,7.55,85
 13,nicog01,MID,3778,Iliman Ndiaye,13,8.05,62
-13,nicog01,MID,6940,Omar Marmoush,2,10.33,52
+13,nicog01,MID,6940,Omar Marmoush,9.5,10.33,84
 13,nicog01,FWD,1716,Jérémy Doku,11,10.2,82
 13,nicog01,FWD,1909,Nicolas Jackson,3.5,7.14,74
 13,nicog01,BN,8738,Adrien Truffert,13.25,5.15,90
@@ -2079,7 +2079,7 @@ week,manager,slot,player_id,player,pts,proj,min
 13,nicog01,BN,3516,Sepp van den Berg,2.5,4.09,90
 13,nicog01,BN,2075,Jack Hinshelwood,7.5,5.06,80
 13,nicog01,BN,11474,Mamadou Sangaré,4,7.45,65
-13,nicog01,BN,2160,Mohammed Kudus,1,,6
+13,nicog01,BN,2160,Mohammed Kudus,8,,45
 13,nicog01,BN,2410,Bukayo Saka,0,,0
 13,nicog01,BN,3649,Yankuba Minteh,0,,0
 13,nicog01,BN,3667,Igor Thiago,0,,0
@@ -2098,7 +2098,7 @@ week,manager,slot,player_id,player,pts,proj,min
 13,nictrn,FWD,1274,Oliver McBurnie,14.5,6.66,90
 13,nictrn,BN,1707,Matheus Nunes,16.25,6.45,90
 13,nictrn,BN,1101,Pau Torres,-0.5,3.89,90
-13,nictrn,BN,1649,Josh King,2,6.07,52
+13,nictrn,BN,1649,Josh King,2,6.07,71
 13,nictrn,BN,1823,Antoine Semenyo,1,,28
 13,nictrn,BN,4269,Christos Tzolis,1,,11
 13,nictrn,BN,3672,Yasin Ayari,0,,10
@@ -2134,17 +2134,17 @@ week,manager,slot,player_id,player,pts,proj,min
 13,austinclifton,DEF,1719,Josko Gvardiol,13.5,7.25,90
 13,austinclifton,DEF,9599,Luka Vuskovic,12.75,5.79,90
 13,austinclifton,DEF,1779,Dan Burn,11,4.13,90
-13,austinclifton,DEF,1494,Pedro Porro,2,8.3,46
+13,austinclifton,DEF,1494,Pedro Porro,2,8.3,45
 13,austinclifton,MID,1011,Morgan Gibbs-White,24.5,7.72,90
 13,austinclifton,MID,1963,Bryan Mbeumo,12,,45
-13,austinclifton,MID,6485,Luca Williams-Barnett,1,8.17,52
-13,austinclifton,MID,4055,Mateus Fernandes,3.5,7.67,52
+13,austinclifton,MID,6485,Luca Williams-Barnett,3.5,8.17,90
+13,austinclifton,MID,4055,Mateus Fernandes,2,7.67,90
 13,austinclifton,FWD,10118,Junior Kroupi,3.5,8.8,62
 13,austinclifton,FWD,3653,Jaidon Anthony,7,10.07,79
 13,austinclifton,BN,2053,Bart Verbruggen,20.25,4.13,90
 13,austinclifton,BN,12050,Costinha,18,4.1,90
 13,austinclifton,BN,1911,Djordje Petrovic,14.75,5.23,90
-13,austinclifton,BN,1512,Micky van de Ven,6,4.66,52
+13,austinclifton,BN,1512,Micky van de Ven,7,4.66,90
 13,austinclifton,BN,2403,Declan Rice,0.5,,29
 13,austinclifton,BN,1830,Marcus Tavernier,2,,28
 13,austinclifton,BN,1829,Milos Kerkez,9.25,,27
@@ -2156,19 +2156,19 @@ week,manager,slot,player_id,player,pts,proj,min
 13,treyclif3,GK,1873,Caoimhín Kelleher,7.25,4.8,90
 13,treyclif3,DEF,2164,Daniel Muñoz,10.75,8.41,90
 13,treyclif3,DEF,1789,Lewis Hall,3,5.66,89
-13,treyclif3,DEF,2047,Jan Paul van Hecke,5,7.45,46
+13,treyclif3,DEF,2047,Jan Paul van Hecke,5,7.45,45
 13,treyclif3,MID,2051,Pascal Groß,12.5,8.23,90
 13,treyclif3,MID,1882,Enzo Fernández,16.5,9.67,82
 13,treyclif3,MID,1213,Bruno Fernandes,1.5,11.42,90
 13,treyclif3,MID,1838,Alex Scott,10,7.11,68
 13,treyclif3,FWD,13386,Rayan,8,9.98,79
 13,treyclif3,FWD,13004,Alysson,7,8.51,45
-13,treyclif3,FWD,1657,Rodrigo Muniz,12.5,7.47,52
+13,treyclif3,FWD,1657,Rodrigo Muniz,15.5,7.47,71
 13,treyclif3,BN,1991,Jarrad Branthwaite,11.75,2.95,90
 13,treyclif3,BN,1933,Kristoffer Ajer,4.5,3.25,90
 13,treyclif3,BN,4884,Nordi Mukiele,14.5,3.72,89
-13,treyclif3,BN,1654,Alex Iwobi,4.5,7.87,52
-13,treyclif3,BN,1505,Destiny Udogie,1.5,3.88,52
+13,treyclif3,BN,1654,Alex Iwobi,5.5,7.87,64
+13,treyclif3,BN,1505,Destiny Udogie,3.75,3.88,73
 13,treyclif3,BN,7571,Anton Stach,8,,45
 13,treyclif3,BN,9438,Estêvão,19,,28
 13,treyclif3,BN,4878,Jeremie Frimpong,1.25,,5
@@ -2208,12 +2208,12 @@ week,manager,slot,player_id,player,pts,proj,min
 13,officialmaje,BN,4130,Ferdi Kadıoğlu,19.75,3.23,90
 13,officialmaje,BN,11182,Robin Roefs,4.75,1.58,90
 13,officialmaje,BN,5218,Xaver Schlager,0,4.14,90
-13,officialmaje,BN,1663,Antonee Robinson,13,5.39,52
-13,officialmaje,BN,1795,Sandro Tonali,2,6.65,52
+13,officialmaje,BN,1663,Antonee Robinson,14.5,5.39,90
+13,officialmaje,BN,1795,Sandro Tonali,2,6.65,90
 13,officialmaje,BN,1863,Alexis Mac Allister,5,,27
-13,officialmaje,BN,1826,Marcos Senesi,1,,6
+13,officialmaje,BN,1826,Marcos Senesi,6.75,,45
 13,officialmaje,BN,1710,Oscar Bobb,0,,0
-13,officialmaje,BN,1878,Andy Robertson,0,,0
+13,officialmaje,BN,1878,Andy Robertson,2,,17
 13,officialmaje,BN,10495,Enzo Le Fée,0,,0
 13,BottomCap,GK,1097,Emiliano Martínez,1,4.72,90
 13,BottomCap,DEF,1827,James Hill,20.5,6.32,90
@@ -2227,7 +2227,7 @@ week,manager,slot,player_id,player,pts,proj,min
 13,BottomCap,FWD,1786,Alexander Isak,0,8.28,90
 13,BottomCap,FWD,1269,William Osula,-2,8.35,66
 13,BottomCap,BN,3222,Abdul Fatawu Issahaku,5.5,8.54,90
-13,BottomCap,BN,5108,Antonín Kinsky,2.25,6.35,52
+13,BottomCap,BN,5108,Antonín Kinsky,4.5,6.35,90
 13,BottomCap,BN,2413,Jurriën Timber,-1,,29
 13,BottomCap,BN,1957,Yoane Wissa,1,,24
 13,BottomCap,BN,1217,Marcus Rashford,0,,0
