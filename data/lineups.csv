@@ -2246,14 +2246,14 @@ week,manager,slot,player_id,player,pts,proj,min
 14,austinclifton,MID,1830,Marcus Tavernier,10,10.55,76
 14,austinclifton,MID,4166,Chema Andrés,3,6.88,90
 14,austinclifton,MID,1011,Morgan Gibbs-White,18,7.36,90
-14,austinclifton,MID,2403,Declan Rice,0.5,9.87,45
+14,austinclifton,MID,2403,Declan Rice,13.5,9.87,90
 14,austinclifton,FWD,1816,Justin Kluivert,9,8.7,90
 14,austinclifton,FWD,1963,Bryan Mbeumo,4.5,7.41,76
 14,austinclifton,BN,2053,Bart Verbruggen,13.25,5.07,90
 14,austinclifton,BN,3653,Jaidon Anthony,6,9.88,67
-14,austinclifton,BN,1512,Micky van de Ven,4.5,1.93,45
-14,austinclifton,BN,6485,Luca Williams-Barnett,3,8.02,45
-14,austinclifton,BN,1494,Pedro Porro,0.25,6.18,45
+14,austinclifton,BN,1512,Micky van de Ven,5.25,1.93,90
+14,austinclifton,BN,6485,Luca Williams-Barnett,3,8.02,89
+14,austinclifton,BN,1494,Pedro Porro,-0.5,6.18,90
 14,austinclifton,BN,10118,Junior Kroupi,0,,27
 14,austinclifton,BN,1719,Josko Gvardiol,-0.75,,24
 14,austinclifton,BN,3022,Sávio,0,,0
@@ -2269,7 +2269,7 @@ week,manager,slot,player_id,player,pts,proj,min
 14,nicog01,MID,3667,Igor Thiago,15.5,8.95,90
 14,nicog01,FWD,1909,Nicolas Jackson,2,7.38,60
 14,nicog01,FWD,7590,Johan Manzambi,4.5,7.54,45
-14,nicog01,FWD,2160,Mohammed Kudus,12.5,9.98,45
+14,nicog01,FWD,2160,Mohammed Kudus,8.5,9.98,89
 14,nicog01,BN,1989,James Garner,7.5,8.44,90
 14,nicog01,BN,3516,Sepp van den Berg,7.25,3.12,90
 14,nicog01,BN,1962,Mikkel Damsgaard,7,10.42,85
@@ -2291,13 +2291,13 @@ week,manager,slot,player_id,player,pts,proj,min
 14,treyclif3,MID,2051,Pascal Groß,9,8.37,90
 14,treyclif3,MID,1882,Enzo Fernández,8.5,9.36,66
 14,treyclif3,FWD,6611,Víctor Muñoz,5.5,8.14,90
-14,treyclif3,FWD,2421,Kai Havertz,1,10.87,45
+14,treyclif3,FWD,2421,Kai Havertz,1.5,10.87,61
 14,treyclif3,BN,4884,Nordi Mukiele,21.75,5.65,90
-14,treyclif3,BN,1657,Rodrigo Muniz,13,7.73,90
+14,treyclif3,BN,1657,Rodrigo Muniz,13.5,7.73,90
 14,treyclif3,BN,1933,Kristoffer Ajer,7.75,2.29,90
 14,treyclif3,BN,1789,Lewis Hall,3.75,8.26,90
 14,treyclif3,BN,13004,Alysson,17,,45
-14,treyclif3,BN,2047,Jan Paul van Hecke,0.25,4.81,45
+14,treyclif3,BN,2047,Jan Paul van Hecke,4.5,4.81,90
 14,treyclif3,BN,1654,Alex Iwobi,5.5,,31
 14,treyclif3,BN,7571,Anton Stach,0,,26
 14,treyclif3,BN,9438,Estêvão,13,,7
@@ -2307,8 +2307,8 @@ week,manager,slot,player_id,player,pts,proj,min
 14,GlenM22,DEF,1874,Virgil van Dijk,-0.25,5.5,90
 14,GlenM22,DEF,7858,Nico Elvedi,18.25,6.96,90
 14,GlenM22,DEF,2008,Vitalii Mykolenko,-2.25,4.02,90
-14,GlenM22,DEF,1107,Ezri Konsa,0.25,3.01,45
-14,GlenM22,MID,2165,Eberechi Eze,1,10.18,45
+14,GlenM22,DEF,1107,Ezri Konsa,5.5,3.01,90
+14,GlenM22,MID,2165,Eberechi Eze,9.5,10.18,90
 14,GlenM22,MID,1766,Harvey Barnes,12.5,6.06,90
 14,GlenM22,MID,3213,Kiernan Dewsbury-Hall,26,8.71,90
 14,GlenM22,FWD,4382,Bradley Barcola,-6,10.67,60
@@ -2319,32 +2319,32 @@ week,manager,slot,player_id,player,pts,proj,min
 14,GlenM22,BN,1850,Alisson Becker,8.75,2.5,90
 14,GlenM22,BN,2183,Marc Guéhi,1,5.21,90
 14,GlenM22,BN,1793,Sean Longstaff,6.5,10.36,64
-14,GlenM22,BN,1781,Bruno Guimarães,3,9.51,45
+14,GlenM22,BN,1781,Bruno Guimarães,4,9.51,81
 14,GlenM22,BN,8339,Rayan Cherki,2.5,,13
 14,GlenM22,BN,6624,Rio Ngumoha,1.5,,7
 14,GlenM22,BN,1258,James McAtee,0,,0
 14,GlenM22,BN,2402,William Saliba,0,,0
-14,officialmaje,GK,2399,David Raya,3,5.36,45
+14,officialmaje,GK,2399,David Raya,5,5.36,90
 14,officialmaje,DEF,2674,Ronald Araujo,6.5,6.46,83
 14,officialmaje,DEF,3512,Ian Maatsen,-1.5,6.7,90
 14,officialmaje,DEF,4130,Ferdi Kadıoğlu,12.75,4.43,68
-14,officialmaje,DEF,2408,Gabriel Magalhães,0.25,5.69,45
+14,officialmaje,DEF,2408,Gabriel Magalhães,15.5,5.69,90
 14,officialmaje,MID,1114,John McGinn,11,7.77,78
 14,officialmaje,MID,2520,Pedro Neto,14,8.16,83
 14,officialmaje,MID,1863,Alexis Mac Allister,4,6.51,64
-14,officialmaje,MID,1923,Noni Madueke,0,9.7,45
+14,officialmaje,MID,1923,Noni Madueke,3.5,9.7,70
 14,officialmaje,FWD,1994,Dominic Calvert-Lewin,22.5,7.79,90
 14,officialmaje,FWD,1721,Erling Haaland,13,10.6,90
-14,officialmaje,BN,11182,Robin Roefs,23.75,3.48,90
+14,officialmaje,BN,11182,Robin Roefs,25.75,3.48,90
 14,officialmaje,BN,5218,Xaver Schlager,8,4.03,90
 14,officialmaje,BN,8744,Jérémy Jacquet,-0.25,4.23,90
 14,officialmaje,BN,14909,Brandon Thomas-Asante,5.5,4.97,79
-14,officialmaje,BN,1878,Andy Robertson,13.25,2.81,45
-14,officialmaje,BN,1795,Sandro Tonali,2,6.4,45
+14,officialmaje,BN,1878,Andy Robertson,17.75,2.81,90
+14,officialmaje,BN,1795,Sandro Tonali,3.5,6.4,89
 14,officialmaje,BN,1710,Oscar Bobb,0,,0
 14,officialmaje,BN,1826,Marcos Senesi,0,,0
 14,officialmaje,BN,2417,Ben White,0,,0
-14,officialmaje,BN,4901,Viktor Gyökeres,0,,0
+14,officialmaje,BN,4901,Viktor Gyökeres,2,,29
 14,officialmaje,BN,10495,Enzo Le Fée,0,,0
 14,nictrn,GK,1031,James Trafford,-2,8.61,90
 14,nictrn,DEF,4361,Olivier Boscagli,0,,0
@@ -2353,13 +2353,13 @@ week,manager,slot,player_id,player,pts,proj,min
 14,nictrn,MID,3041,Yéremy Pino,25.5,7.98,77
 14,nictrn,MID,1118,Youri Tielemans,5,7.9,90
 14,nictrn,MID,2046,Julio Enciso,-1,7.02,64
-14,nictrn,MID,1500,James Maddison,2,9.23,45
-14,nictrn,MID,2415,Martin Ødegaard,2.5,9.69,45
+14,nictrn,MID,1500,James Maddison,5,9.23,71
+14,nictrn,MID,2415,Martin Ødegaard,4,9.69,62
 14,nictrn,FWD,1823,Antoine Semenyo,9.5,9.46,66
 14,nictrn,FWD,4269,Christos Tzolis,0,,0
 14,nictrn,BN,3672,Yasin Ayari,9.5,6.53,90
 14,nictrn,BN,1101,Pau Torres,-2,3.87,90
-14,nictrn,BN,3950,Riccardo Calafiori,3,5.92,45
+14,nictrn,BN,3950,Riccardo Calafiori,5.25,5.92,61
 14,nictrn,BN,8595,Emmanuel Emegha,11,,29
 14,nictrn,BN,1649,Josh King,0,,29
 14,nictrn,BN,1010,Taiwo Awoniyi,0,,0
@@ -2373,17 +2373,17 @@ week,manager,slot,player_id,player,pts,proj,min
 14,BottomCap,DEF,1827,James Hill,6.25,9.07,90
 14,BottomCap,DEF,3224,James Justin,0.25,8.36,76
 14,BottomCap,DEF,1705,Rúben Dias,6.25,3.9,90
-14,BottomCap,DEF,2413,Jurriën Timber,0.5,5.38,45
+14,BottomCap,DEF,2413,Jurriën Timber,3.25,5.38,90
 14,BottomCap,MID,5207,Noah Okafor,0.5,8.94,45
 14,BottomCap,MID,1091,Morgan Rogers,13,7.05,90
 14,BottomCap,MID,1786,Alexander Isak,5,8.28,64
 14,BottomCap,FWD,1922,Cole Palmer,8,7.17,83
 14,BottomCap,FWD,1269,William Osula,1.5,8.09,80
-14,BottomCap,FWD,1012,Anthony Elanga,10.5,6.02,80
+14,BottomCap,FWD,1012,Anthony Elanga,9.5,6.02,80
 14,BottomCap,BN,1940,Keane Lewis-Potter,7,6.39,67
 14,BottomCap,BN,3222,Abdul Fatawu Issahaku,2,8.41,64
-14,BottomCap,BN,1836,Dominic Solanke,2.5,7.48,45
-14,BottomCap,BN,5108,Antonín Kinsky,2.25,4.98,45
+14,BottomCap,BN,1836,Dominic Solanke,6,7.48,90
+14,BottomCap,BN,5108,Antonín Kinsky,4.25,4.98,90
 14,BottomCap,BN,1712,Phil Foden,3,,35
 14,BottomCap,BN,14935,Mohamed Belloumi,15,,26
 14,BottomCap,BN,10130,Charalampos Kostoulas,-0.5,,11
