@@ -220,6 +220,19 @@ window.MATER_ARTICLES = [
       "Insigne Himself had three good afternoons. James Hill kept a clean sheet for 20.5, Morgan Rogers made 19 with five key passes and Cole Palmer 17 with four. The rest of the XI made 25.75 between them. Charalampos Kostoulas was projected for 16.63, the highest projection on the pitch, and finished with 7.5 in 63 minutes. Alexander Isak played 90 minutes for nothing, William Osula was booked and finished on −2, James Justin went off at half-time on −1.75 and Emiliano Martínez made one save for 1. Their best possible lineup was 95, and even that would have lost by 7.75.",
       "Insigne Himself have scored 1,316.25 points this season, one fewer than Manzambi Magic, yet they are 4–9 and have the fewest wins in the league. Manzambi Magic, on the other hand, are two wins off the top with the derby settled."
     ]
+  },
+  {
+    "week": 14,
+    "home": "officialmaje",
+    "away": "KingAbes",
+    "by": "okafor",
+    "headline": "Tzolakis Beats a 2.6 Projection by 23.9 as Kingstown Get Their Revenge",
+    "body": [
+      "Kingstown have their revenge. Up the Guppys beat them 139.75–70.25 in Gameweek 7; Kingstown won the return 126–106.25, and 126 was the highest score in the league this week. It is a second straight win for Kingstown after last week's 136, and it ends Up the Guppys' run at a single win. Both sides are now 6–8.",
+      "Man of the match is Konstantinos Tzolakis, and his line is the one that will not fit the model. Projected for 2.6, he made eight saves and kept a clean sheet for 26.5, the biggest score by any starter in the match. Matheus Cunha scored twice for 25.5 in 69 minutes and Jean-Philippe Mateta scored twice and kept a clean sheet for 24.5 in 78. Those three were projected for 18.02 between them and made 76.5. António Silva added 12.25 with three key passes and Diego Gómez kept a clean sheet for 9.5. The big names were another matter. Dominik Szoboszlai, projected for 11.27, the highest on the pitch, made 5 in 89 minutes. Florian Wirtz made 4 against 10.47, Dango Ouattara 3.5 in 90 minutes against 9.6 and Sorba Thomas 2.5 against 8.15. That is 15 points from 39.49 projected. Semi Ajayi (17.75) and Murillo (17) kept clean sheets on the bench, and Kingstown left 42.5 there in all.",
+      "Up the Guppys were not poor going forward. Dominic Calvert-Lewin scored twice for 22.5, Gabriel Magalhães scored for 15.5, Pedro Neto made 14 with an assist and a clean sheet, Erling Haaland scored for 13 and Ferdi Kadıoğlu kept a clean sheet for 12.75 in 68 minutes against a projection of 4.43. John McGinn added 11 with four key passes. Their 106.25 was the fourth-best score of the week. The losses came elsewhere. Ian Maatsen was booked and finished on −1.5 after 90 minutes, Noni Madueke made 3.5 in 70 minutes against a projection of 9.7, Alexis Mac Allister was booked and made 4 in 64 minutes, and David Raya made three saves for 5.",
+      "The decisive number is on the bench. Robin Roefs kept a clean sheet with four saves for 25.75, against a projection of 3.48. Roefs in for Raya would have won it 127–126. Andy Robertson made 17.75 with an assist and four key passes; in for Maatsen he would have fallen half a point short, at 125.50–126. Up the Guppys left 46 points on the bench, and their best possible lineup was 152.25."
+    ]
   }
 ];
 
