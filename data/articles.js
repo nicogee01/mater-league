@@ -207,6 +207,19 @@ window.MATER_ARTICLES = [
       "Kingstown had their stars turn up. Dominik Szoboszlai, who played 81 minutes for zero in the first derby, scored with five key passes for 23, and Florian Wirtz made 21.5 with an assist and four key passes. But Wesley Fofana was booked and finished on −4.5 after 56 minutes, and Kingstown finished 22 short of their best possible lineup. Murillo's 5 in for Fofana would have won it 103.25–100.25.",
       "Semenyo are 5–7 and Kingstown 4–8. The managers ranked Semenyo seventh of eight in the last power rankings. A team that can win a derby with this many players missing is not the seventh-best in the league, and if it gets healthy it will be a dangerous one."
     ]
+  },
+  {
+    "week": 13,
+    "home": "nicog01",
+    "away": "BottomCap",
+    "by": "pennock",
+    "headline": "Rudoni Runs the Show as Manzambi Magic Do the Sutphin Double",
+    "body": [
+      "Manzambi Magic have done the double in El Clásico de Sutphin. They beat Insigne Himself 102.75–82.25, after winning the first meeting 98.5–73.75 in Gameweek 6, so the bragging rights between the brothers stay in one house for the season. It is a third straight win for Manzambi Magic and a fourth straight defeat for Insigne Himself. With Pep's Retirement Fund losing at Kingstown, the gap at the top is down to two: Pep's are 10–3, Wonkeeland's Finest 9–4 and Manzambi Magic 8–5.",
+      "Man of the match is Jack Rudoni, who set one up, kept a clean sheet and made eight key passes in 89 minutes for 31 points, against a projection of 7.47. That was the biggest score on either side by more than ten points. Iliman Ndiaye added 13 with an assist and a clean sheet in 62 minutes, Jérémy Doku 11 with an assist and a clean sheet, and Omar Marmoush 9.5 with an assist. Maxim De Cuyper kept a clean sheet for 8.75 and Zion Suzuki made two saves for 8. Not everyone matched them. Elliot Anderson managed 3.5 against a projection of 9.01, Nicolas Jackson 3.5 against 7.14 and Neco Williams 5.5 against 7.86. Adrien Truffert kept a clean sheet for 13.25 on the bench, and Manzambi Magic left 19.25 there in all. On this day they could afford it.",
+      "Insigne Himself had three good afternoons. James Hill kept a clean sheet for 20.5, Morgan Rogers made 19 with five key passes and Cole Palmer 17 with four. The rest of the XI made 25.75 between them. Charalampos Kostoulas was projected for 16.63, the highest projection on the pitch, and finished with 7.5 in 63 minutes. Alexander Isak played 90 minutes for nothing, William Osula was booked and finished on −2, James Justin went off at half-time on −1.75 and Emiliano Martínez made one save for 1. Their best possible lineup was 95, and even that would have lost by 7.75.",
+      "Insigne Himself have scored 1,316.25 points this season, one fewer than Manzambi Magic, yet they are 4–9 and have the fewest wins in the league. Manzambi Magic, on the other hand, are two wins off the top with the derby settled."
+    ]
   }
 ];
 
