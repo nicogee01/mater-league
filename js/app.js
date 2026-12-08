@@ -2299,7 +2299,10 @@
       const tbd = Array.from({ length: Math.max(0, ties - real.length) }, (_, i) => {
         const weeks = {};
         sched.forEach((r) => { const byLeg = sched.filter((x) => x.leg === r.leg); if (byLeg[i] && byLeg[i].week) weeks[r.leg] = byLeg[i].week; });
-        return { real: false, weeks };
+        // mid-draw: a tie with one club drawn so far shows that club against TBD
+        const l1 = sched.filter((x) => x.leg === 1)[i];
+        const known = l1 ? [l1.a, l1.b].map((id) => (state.byRoster[id] ? id : null)) : [null, null];
+        return { real: false, weeks, known };
       });
       levels.push({ name, ties: [...real, ...tbd] });
     }
@@ -2322,8 +2325,10 @@
     const CHECK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>`;
     if (!t.real) {
       const wk = Object.keys(t.weeks).sort().map((l) => `Leg ${l} · GW ${t.weeks[l]}`).join(" · ");
-      return `<div class="tie tie--tbd"><div class="tie__row"><span class="tie__crest"></span><span class="tie__name">TBD</span><span class="tie__agg">–</span></div>
-        <div class="tie__row"><span class="tie__crest"></span><span class="tie__name">TBD</span><span class="tie__agg">–</span></div>
+      const row = (id) => id ? `<div class="tie__row">${crest(state.byRoster[id])}<span class="tie__name">${clubById(id)}</span><span class="tie__agg">–</span></div>`
+        : `<div class="tie__row"><span class="tie__crest"></span><span class="tie__name">TBD</span><span class="tie__agg">–</span></div>`;
+      return `<div class="tie tie--tbd">${row((t.known || [])[0])}
+        ${row((t.known || [])[1])}
         <p class="tie__meta">${wk || "Awaiting random draw"}</p></div>`;
     }
     const legs = t.legs.map((l) => (l.played === false
