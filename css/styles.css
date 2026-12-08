@@ -2884,7 +2884,6 @@ a.fx:hover, a.fx:focus-visible { outline: 2px solid var(--ink); outline-offset: 
 .stat-tile__sub { display: block; margin-top: 4px; font-size: 13px; color: var(--faint); }
 .stat-tile__sub b { color: var(--ink); font-family: var(--f-display); font-size: 16px; font-weight: 400; }
 
-<<<<<<< HEAD
 /* the ballot lives on the rankings tab only */
 .is-form-view > #ballot, .is-form-view > #ballotClosed, .pr-bar[hidden] { display: none !important; }
 .pr-jump { margin: 0 0 var(--s3); padding: 8px 14px; border-radius: 999px; border: 1px solid #8a6a24; background: transparent; color: #8a6a24; font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -2921,7 +2920,7 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 .wr-hl { font-weight: 700; line-height: 1.3; }
 .wr-list small { color: var(--faint); font-size: 12px; }
 @media (max-width: 640px) { .wr-row > span:first-child { min-width: 0; width: 100%; } }
-=======
+
 /* McQueen Cup: tap a tie for the tie sheet */
 .tie--open { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
 .tie--open:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(11, 31, 58, 0.12); }
@@ -2956,16 +2955,9 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 .tie-both__t tbody th { text-align: left; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .tie-both__t thead th:first-child { text-align: left; }
 .tie-both__t .pdb-photo { width: 26px; height: 26px; flex: none; }
-<<<<<<< HEAD
->>>>>>> cea50f7 (McQueen Cup: tie sheet (tap a tie: aggregate, Leg 1 / Leg 2 lineups, both-legs player totals; #tie-qf1 links))
-=======
 .tie-dlg { width: min(980px, calc(100vw - 32px)); }
 #tieDlgBody { padding: var(--s5) var(--s5) var(--s5); }
 @media (max-width: 560px) { #tieDlgBody { padding: var(--s4) var(--s3) var(--s4); } }
-<<<<<<< HEAD
->>>>>>> f81367c (Tie sheet: inner padding so nothing touches the edge)
-=======
 .tie-both__t thead button { all: unset; cursor: pointer; padding: 2px 0; }
 .tie-both__t thead button:hover, .tie-both__t thead button.is-sorted { color: var(--ink); }
 .tie-both__t thead button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
->>>>>>> 3ac688d (Tie sheet: sortable both-legs tables (Player by surname, each leg, Total))
