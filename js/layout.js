@@ -21,7 +21,6 @@
     { id: "draft", href: "draft.html", label: "Draft", long: "Draft board", group: "Clubs & players" },
     { id: "cup", href: "cup.html", label: "McQueen Cup", long: "The McQueen Cup", group: "Competitions" },
     { id: "victory-road", href: "victory-road.html", label: "Victory Road", group: "Competitions" },
-    { id: "trade", href: "trade.html", label: "Trade Calculator", group: "Work in progress" },
   ];
   const current = document.body.dataset.page || "home";
   const link = (p, long) => `<a href="${p.href}"${p.id === current ? ' class="is-active" aria-current="page"' : ""}>${long ? p.long || p.label : p.label}</a>`;
