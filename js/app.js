@@ -2399,6 +2399,26 @@
     }).join("");
   }
 
+  // ---- an upcoming leg: a club's current Sleeper XI and bench, projected by the site's player model ----
+  let tieModelP = null;
+  function needTieModel() {
+    if (state.model || tieModelP) return;
+    tieModelP = fetch("data/model.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((m) => { if (m) { state.model = m; renderTie(); } }).catch(() => {});
+  }
+  function upcomingSquad(id, week) {
+    const t = state.byRoster[id];
+    if (!t) return { xi: [], bench: [] };
+    const m = state.model;
+    const proj = (pid) => { const x = m && m.players && m.players[pid]; const i = m ? week - m.nextGw : -1; return x && x.w && i >= 0 && i < x.w.length ? x.w[i] : null; };
+    const row = (pid, slot) => ({ pid, name: (state.players[pid] || {}).n || `Player ${pid}`, slot, pts: null, proj: proj(pid), min: 0, week, upcoming: true });
+    const f = formationFor(t, state.week);
+    const lines = lineUp(t, f && f.f);
+    const xi = Object.entries(lines).flatMap(([ln, ps]) => ps.map((p) => row(p.id, LINE_SLOT[ln] || "MID")))
+      .sort((x, y) => SLOT_ORDER.indexOf(x.slot) - SLOT_ORDER.indexOf(y.slot));
+    const bench = t.players.filter((pid) => !t.starters.includes(pid)).map((pid) => row(pid, "BN")).sort((x, y) => (y.proj || 0) - (x.proj || 0));
+    return { xi, bench };
+  }
+
   // ---- tie sheet: tap a tie for both legs, both lineups, and who carried it ----
   const tieView = { key: null, view: "1", sort: "total", dir: -1 };
   function tieByKey(key) { for (const lv of state.cupLevels || []) for (const t of lv.ties) if (t.real && t.key === key) return { t, round: lv.name }; return null; }
@@ -2435,7 +2455,15 @@
     const pts = (l, id) => (l.a === id ? l.aPts : l.bPts);
     const squad = (id, l) => squadFor(id, l.lineupWeek || l.week);
     const legView = (l) => {
-      if (l.played === false) return `<p class="pending-note">Leg ${l.leg} is Gameweek ${l.week}. Lineups appear once it's played.</p>`;
+      if (l.played === false) {
+        needTieModel();
+        const ua = upcomingSquad(a, l.week), ub = upcomingSquad(b, l.week);
+        const pj = (sq) => { const v = sq.xi.filter((p) => p.proj != null); return v.length ? v.reduce((t2, p) => t2 + p.proj, 0) : null; };
+        const ja = pj(ua), jb = pj(ub);
+        return `<p class="tie-leg__soon">Leg ${l.leg} is Gameweek ${l.week}. These are each club's <b>current lineups on Sleeper</b>; managers can change them until kick-off. Points fill in once the gameweek is played.</p>
+          ${ja != null && jb != null ? `<p class="tie-leg__score"><span>${club(A)} <b>${num(ja)}</b></span><i>projected</i><span><b>${num(jb)}</b> ${club(B)}</span></p>` : ""}
+          <div class="mu-sheets"><section class="mu-sheet" aria-label="${esc(A.name)} current lineup">${renderSheet(ua, null)}</section><section class="mu-sheet" aria-label="${esc(B.name)} current lineup">${renderSheet(ub, null)}</section></div>`;
+      }
       const sa = squad(a, l), sb = squad(b, l), all = [...sa.xi, ...sb.xi];
       const pa = pts(l, a), pb = pts(l, b), winSide = pa >= pb ? sa : sb;
       const motm = winSide.xi.length ? winSide.xi.reduce((x, y) => (y.pts > x.pts ? y : x)) : null;
@@ -2479,7 +2507,7 @@
       </div>
       <div class="tie-body">${cur ? legView(cur) : both()}</div>`;
     loadPhotos($$("[data-photo]", body).map((e) => e.dataset.photo), body);
-    needPlOpp(played.map((l) => l.lineupWeek || l.week), renderTie);
+    needPlOpp(legs.map((l) => l.lineupWeek || l.week), renderTie);
   }
   document.addEventListener("click", (e) => { const t = e.target.closest(".tie--open[data-tie]"); if (t && t.dataset.tie) openTie(t.dataset.tie); });
   document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest(".tie--open[data-tie]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTie(t.dataset.tie); } });
@@ -2702,11 +2730,11 @@
   const shape = (xi) => ["DEF", "MID", "FWD"].map((s) => xi.filter((p) => p.slot === s).length).join("-");
   const projTotal = (xi) => (xi.some((p) => p.proj != null) ? xi.reduce((a, p) => a + (p.proj || 0), 0) : null);
   const playerRow = (p, star, extra = "") => `
-    <li class="mu-p${p === star ? " is-star" : ""}${p.pts <= 0 ? " is-blank" : ""}${extra}">
+    <li class="mu-p${p === star ? " is-star" : ""}${p.pts != null && p.pts <= 0 ? " is-blank" : ""}${extra}">
       <button type="button" class="mu-p__btn" data-pid="${esc(p.pid)}" aria-label="${esc(p.name)}: ${num(p.pts)} points. Open recent games">
         <span class="mu-p__photo" data-photo="${esc(p.pid)}" aria-hidden="true"><span>${esc(initials(p.name))}</span></span>
-        <span class="mu-p__name">${esc(p.name)}<small>${plOppTag(p)}${p.slot === "BN" && !p.status ? (p.min ? `${p.min}′ played` : "Did not play") : esc(p.slot === "BN" ? "Bench" : p.slot)}${p.status ? ` · ${LIVE_STATUS[p.status] || ""}` : ""}${p === star ? " · Top scorer" : ""}</small></span>
-        <span class="mu-p__pts">${num(p.pts)}<small>${p.proj != null ? `proj ${num(p.proj)}` : "&nbsp;"}</small></span>
+        <span class="mu-p__name">${esc(p.name)}<small>${plOppTag(p)}${p.slot === "BN" && p.upcoming ? "Bench" : p.slot === "BN" && !p.status ? (p.min ? `${p.min}′ played` : "Did not play") : esc(p.slot === "BN" ? "Bench" : p.slot)}${p.status ? ` · ${LIVE_STATUS[p.status] || ""}` : ""}${p === star ? " · Top scorer" : ""}</small></span>
+        <span class="mu-p__pts">${p.pts == null ? "–" : num(p.pts)}<small>${p.proj != null ? `proj ${num(p.proj)}` : "&nbsp;"}</small></span>
       </button>
     </li>`;
   function renderSheet(sq, star) {
@@ -2718,7 +2746,7 @@
     }).join("");
     const benchPts = sq.bench.reduce((a, p) => a + p.pts, 0);
     const bench = sq.bench.length ? `
-      <li class="mu-line mu-line--bench"><span>Bench</span><small>${num(benchPts)} pts not counted</small></li>
+      <li class="mu-line mu-line--bench"><span>Bench</span><small>${sq.bench.some((p) => p.upcoming) ? "" : `${num(benchPts)} pts not counted`}</small></li>
       ${sq.bench.map((p) => playerRow(p, null, " is-bench")).join("")}` : "";
     return `<ol class="mu-sheet__list">${xi}${bench}</ol>`;
   }
