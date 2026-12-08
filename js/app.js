@@ -2362,6 +2362,14 @@
   }
   // ---- cup calendar: every marquee leg, gameweek by gameweek ----
   const ROUND_SHORT = { Quarterfinals: "QF", Semifinals: "SF", Final: "Final" };
+  // every club that could still come out of tie i in bracket level L (just the winner once it's decided)
+  function cupCandidates(L, i) {
+    const t = ((state.cupLevels || [])[L] || { ties: [] }).ties[i];
+    if (!t) return [];
+    if (t.real) return t.winner ? [t.winner] : [...t.ids];
+    if (L === 0) return [];
+    return [...cupCandidates(L - 1, i * 2), ...cupCandidates(L - 1, i * 2 + 1)];
+  }
   function renderCupCalendar() {
     const el = $("#cupCal");
     if (!el) return;
@@ -2369,14 +2377,24 @@
     const next = rows.find((r) => !r.played && r.week >= state.week);
     el.innerHTML = rows.map((r) => {
       const label = r.round === "Final" ? `Final · Leg ${r.leg}` : `${ROUND_SHORT[r.round] || r.round}${r.tie} · Leg ${r.leg}`;
-      const side = (id, pts, won) => id
+      // a later-round slot not settled yet: the clubs who could still fill it, from the ties that feed it
+      const maybe = (pos) => {
+        const L = (state.cupLevels || []).findIndex((lv) => lv.name === r.round);
+        if (L < 1) return null;
+        const feeder = state.cupLevels[L - 1].ties[(r.tie - 1) * 2 + pos];
+        const ids = cupCandidates(L - 1, (r.tie - 1) * 2 + pos);
+        if (!feeder || !ids.length) return null;
+        const label = `Winner of ${(ROUND_SHORT[state.cupLevels[L - 1].name] || state.cupLevels[L - 1].name)}${(r.tie - 1) * 2 + pos + 1}`;
+        return `<span class="cal__club is-maybe" title="${esc(ids.map((id) => clubText(state.byRoster[id])).join(" or "))}"><span class="cal__crests">${ids.map((id) => crest(state.byRoster[id])).join(`<i aria-hidden="true">/</i>`)}</span><b>${label}</b></span>`;
+      };
+      const side = (id, pts, won, pos) => id
         ? `<span class="cal__club${won ? " is-win" : ""}">${crest(state.byRoster[id])}<b>${clubById(id)}</b>${r.played ? `<em>${num(pts)}</em>` : ""}</span>`
-        : `<span class="cal__club is-tbd"><span class="tie__crest"></span><b>To be drawn</b></span>`;
+        : maybe(pos) || `<span class="cal__club is-tbd"><span class="tie__crest"></span><b>To be drawn</b></span>`;
       const status = r.played ? "Played" : r === next ? "Next up" : r.week < state.week ? "Awaiting score" : "Upcoming";
       return `<li class="cal__row${r === next ? " is-next" : ""}${r.played ? " is-played" : ""}">
         <span class="cal__gw"><small>Gameweek</small><b>${r.week}</b></span>
         <span class="cal__label">${label}<small>${status}</small></span>
-        <span class="cal__match">${side(r.a, r.aPts, r.played && r.aPts > r.bPts)}<i>vs</i>${side(r.b, r.bPts, r.played && r.bPts > r.aPts)}</span>
+        <span class="cal__match">${side(r.a, r.aPts, r.played && r.aPts > r.bPts, 0)}<i>vs</i>${side(r.b, r.bPts, r.played && r.bPts > r.aPts, 1)}</span>
       </li>`;
     }).join("");
   }
@@ -2461,6 +2479,7 @@
       </div>
       <div class="tie-body">${cur ? legView(cur) : both()}</div>`;
     loadPhotos($$("[data-photo]", body).map((e) => e.dataset.photo), body);
+    needPlOpp(played.map((l) => l.lineupWeek || l.week), renderTie);
   }
   document.addEventListener("click", (e) => { const t = e.target.closest(".tie--open[data-tie]"); if (t && t.dataset.tie) openTie(t.dataset.tie); });
   document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest(".tie--open[data-tie]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTie(t.dataset.tie); } });
@@ -2615,7 +2634,7 @@
       const line = st[pid];
       const pts = line ? scorePts(line) : 0, proj = pj[pid] ? scorePts(pj[pid]) : null, min = (line && line.min) || 0, status = matchStatus(pid);
       const now = status === "pre" || status === "unknown" ? proj || 0 : status === "live" ? pts + (proj || 0) * Math.max(0, (90 - min) / 90) : pts;
-      return { pid, name: (state.players[pid] || {}).n || `Player ${pid}`, slot, pts, proj, min, status, now };
+      return { pid, name: (state.players[pid] || {}).n || `Player ${pid}`, slot, pts, proj, min, status, now, week };
     };
     // the XI recorded for this gameweek (the snapshot Action), if there is one: managers may already be
     // changing their current lineup for the next week
@@ -2631,6 +2650,39 @@
     const bench = t.players.filter((pid) => !t.starters.includes(pid)).map((pid) => row(pid, "BN")).sort((a, b) => b.pts - a.pts);
     return { xi, bench };
   }
+  // ---- who each player faced: his Premier League opponent that gameweek ----
+  // Sleeper's per-player stats name the club he played for and his opponent in that match, so a player who has
+  // since moved still shows the right opponent for older weeks. Anyone without a stats line that week (didn't
+  // play) falls back to his current club's fixture. Home/away comes from Sleeper's schedule.
+  const plOpp = { weeks: {}, sched: null, loading: {} };
+  async function loadPlOppWeek(w) {
+    const season = state.league.season;
+    if (!plOpp.sched) plOpp.sched = fetch(`https://api.sleeper.app/schedule/${SPORT}/regular/${season}`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const [games, rows] = await Promise.all([plOpp.sched,
+      fetch(`https://api.sleeper.app/stats/${SPORT}/${season}/${w}?season_type=regular`).then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
+    const abbr = {}, fix = {};
+    for (const g of games || []) {
+      for (const side of [g.home, g.away]) if (side && side.team) abbr[side.team] = side.abbr;
+      if (+g.week === w && g.home && g.away) { fix[g.home.team] = { opp: g.away.team, home: true }; fix[g.away.team] = { opp: g.home.team, home: false }; }
+    }
+    const byPid = {};
+    for (const r of Array.isArray(rows) ? rows : []) if (r && r.player_id && r.opponent) byPid[r.player_id] = { opp: String(r.opponent), home: fix[r.team] ? fix[r.team].home : null };
+    plOpp.weeks[w] = { byPid, fix, abbr };
+  }
+  // draw again once the weeks on screen have their opponents
+  function needPlOpp(weeks, redraw) {
+    const missing = [...new Set(weeks.filter((w) => w && !plOpp.weeks[w]))];
+    if (!missing.length || !state.league) return;
+    Promise.all(missing.map((w) => (plOpp.loading[w] ||= loadPlOppWeek(w).catch(() => { plOpp.weeks[w] = { byPid: {}, fix: {}, abbr: {} }; })))).then(redraw);
+  }
+  function plOppTag(p) {
+    const w = p && p.week && plOpp.weeks[p.week];
+    if (!w) return "";
+    const o = w.byPid[p.pid] || w.fix[(state.players[p.pid] || {}).t];
+    if (!o || !o.opp) return "";
+    const ab = w.abbr[o.opp] || (state.players[p.pid] || {}).c || "";
+    return `<span class="mu-p__vs" title="${o.home === false ? "Away at" : "Home v"} ${esc(ab)}">${o.home === false ? "@" : "v"} ${clubLogo(o.opp)}${esc(ab)}</span> · `;
+  }
   // the GW1..GW38 row scrolls sideways; after it's drawn, bring the selected week into view
   function scrollWeekChip(sel) {
     requestAnimationFrame(() => {
@@ -2641,7 +2693,7 @@
   const optNum = (v) => (v === "" || v == null || isNaN(+v) ? null : +v);
   function squadFor(id, week) {
     const rows = (state.lineups || []).filter((r) => +r.week === week && rosterOf(r.manager) === id)
-      .map((r) => ({ pid: r.player_id, name: r.player, slot: r.slot, pts: +r.pts || 0, proj: optNum(r.proj), min: +r.min || 0 }));
+      .map((r) => ({ pid: r.player_id, name: r.player, slot: r.slot, pts: +r.pts || 0, proj: optNum(r.proj), min: +r.min || 0, week }));
     return {
       xi: rows.filter((p) => p.slot !== "BN").sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)),
       bench: rows.filter((p) => p.slot === "BN"),
@@ -2653,7 +2705,7 @@
     <li class="mu-p${p === star ? " is-star" : ""}${p.pts <= 0 ? " is-blank" : ""}${extra}">
       <button type="button" class="mu-p__btn" data-pid="${esc(p.pid)}" aria-label="${esc(p.name)}: ${num(p.pts)} points. Open recent games">
         <span class="mu-p__photo" data-photo="${esc(p.pid)}" aria-hidden="true"><span>${esc(initials(p.name))}</span></span>
-        <span class="mu-p__name">${esc(p.name)}<small>${p.slot === "BN" && !p.status ? (p.min ? `${p.min}′ played` : "Did not play") : esc(p.slot === "BN" ? "Bench" : p.slot)}${p.status ? ` · ${LIVE_STATUS[p.status] || ""}` : ""}${p === star ? " · Top scorer" : ""}</small></span>
+        <span class="mu-p__name">${esc(p.name)}<small>${plOppTag(p)}${p.slot === "BN" && !p.status ? (p.min ? `${p.min}′ played` : "Did not play") : esc(p.slot === "BN" ? "Bench" : p.slot)}${p.status ? ` · ${LIVE_STATUS[p.status] || ""}` : ""}${p === star ? " · Top scorer" : ""}</small></span>
         <span class="mu-p__pts">${num(p.pts)}<small>${p.proj != null ? `proj ${num(p.proj)}` : "&nbsp;"}</small></span>
       </button>
     </li>`;
@@ -2736,6 +2788,7 @@
       ? "Tap a fixture to open both team sheets, then tap any player for recent games. Starting XIs come from Sleeper's matchup screens and add up to each club's score; benches show only players on that roster at the end of the gameweek. Projections are Sleeper's."
       : "";
     observeReveals();
+    needPlOpp([mu.week], renderMatchups);
   }
   function paintMatchPhotos(card) {
     if (Object.keys(state.players || {}).length) loadPhotos($$("[data-photo]", card).map((el) => el.dataset.photo), card);
