@@ -3209,12 +3209,61 @@
     for (const [pid, name] of mentions) html = html.split(esc(name)).join(plink(pid, name));
     return html;
   }
-  // the Gazette's (fictional) writers, from data/articles.js
+  // the Gazette's (fictional) writers, from data/articles.js: each has a voice, clubs they champion and clubs they doubt
   function writerLine(art) {
     const w = art && art.by && (window.MATER_WRITERS || {})[art.by];
     if (!w) return "";
-    return `<p class="gz-story__writer" title="${esc(w.bio || "")}"><span class="gz-story__writer-mark" aria-hidden="true">${esc(initials(w.name))}</span><span>By <b>${esc(w.name)}</b> <small>(${esc(w.from)})</small><em>${esc(w.role)}</em></span></p>`;
+    return `<button type="button" class="gz-story__writer" data-writer="${esc(art.by)}" title="More from ${esc(w.name)}"><span class="gz-story__writer-mark" aria-hidden="true">${esc(initials(w.name))}</span><span>By <b>${esc(w.name)}</b> <small>(${esc(w.from)})</small><em>${esc(w.role)}</em></span></button>`;
   }
+  // "The desk": every writer, under the week's stories
+  function deskHTML() {
+    const W = window.MATER_WRITERS || {};
+    const ids = Object.keys(W);
+    if (!ids.length) return "";
+    const count = (id) => (window.MATER_ARTICLES || []).filter((a) => a.by === id).length;
+    return `<section class="gz-desk" aria-label="The writers"><h2 class="subhead">The desk</h2>
+      <p class="gz-desk__lede">Six writers, six points of view. Every report is checked against Sleeper; the opinions are their own.</p>
+      <div class="gz-desk__list">${ids.map((id) => { const w = W[id];
+        return `<button type="button" class="gz-desk__card" data-writer="${esc(id)}"><span class="gz-story__writer-mark" aria-hidden="true">${esc(initials(w.name))}</span>
+          <span><b>${esc(w.name)}</b><small>${esc(w.from)}</small><em>${esc(w.voice || w.role)}</em><i>${count(id)} report${count(id) === 1 ? "" : "s"}</i></span></button>`; }).join("")}</div></section>`;
+  }
+  function openWriter(id) {
+    const w = (window.MATER_WRITERS || {})[id];
+    if (!w) return;
+    let dlg = $("#writerDlg");
+    if (!dlg) {
+      document.body.insertAdjacentHTML("beforeend", `<dialog class="pd wr-dlg" id="writerDlg" aria-labelledby="writerDlgTitle"><button type="button" class="pd__close" aria-label="Close">×</button><div id="writerDlgBody"></div></dialog>`);
+      dlg = $("#writerDlg");
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg || e.target.closest(".pd__close")) { dlg.close(); return; }
+        const go = e.target.closest("[data-gostory]");
+        if (!go) return;
+        dlg.close();
+        const [wk, sid] = go.dataset.gostory.split("|");
+        gz.week = +wk; history.replaceState(null, "", `#gw${wk}`); renderGazette();
+        const el = document.getElementById(sid);
+        if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90);
+      });
+    }
+    const team = (m) => { const t = teamByManagerAny(m); return t ? `${crest(t)}<b>${club(t)}</b>` : esc(m); };
+    const arts = (window.MATER_ARTICLES || []).filter((a) => a.by === id).sort((a, b) => b.week - a.week);
+    const res = (a) => (state.results || []).find((m) => m.week === +a.week && [m.home, m.away].includes(rosterOf(a.home)) && [m.home, m.away].includes(rosterOf(a.away)));
+    $("#writerDlgBody").innerHTML = `
+      <header class="wr-head"><span class="gz-story__writer-mark wr-mark" aria-hidden="true">${esc(initials(w.name))}</span>
+        <div><h2 class="pd__name" id="writerDlgTitle">${esc(w.name)}</h2><p class="pd__meta">${esc(w.from)} · ${esc(w.role)}</p></div></header>
+      <div class="wr-body">
+        ${w.voice ? `<p class="wr-voice">${esc(w.voice)}</p>` : ""}
+        <p class="wr-bio">${esc(w.bio || "")}</p>
+        ${(w.beat || []).length ? `<p class="wr-row"><span>Champions</span>${w.beat.map(team).join("")}</p>` : ""}
+        ${(w.doubts || []).length ? `<p class="wr-row wr-row--doubt"><span>Not convinced by</span>${w.doubts.map(team).join("")}</p>` : ""}
+        <h3 class="wr-sub">${arts.length} report${arts.length === 1 ? "" : "s"}</h3>
+        <ul class="wr-list">${arts.map((a) => { const m = res(a); const sid = m ? `gw${a.week}-${m.home}-${m.away}` : "";
+          return `<li><button type="button" data-gostory="${a.week}|${sid}"><span class="wr-gw">GW${a.week}</span><span class="wr-hl">${esc(a.headline)}</span>${m ? `<small>${club(state.byRoster[m.home])} ${num(m.homePts, 2)}–${num(m.awayPts, 2)} ${club(state.byRoster[m.away])}</small>` : ""}</button></li>`; }).join("")}</ul>
+      </div>`;
+    if (!dlg.open) dlg.showModal();
+  }
+  // a writer's clubs are listed by Sleeper username, any case
+  function teamByManagerAny(m) { return state.teams.find((t) => t.manager.toLowerCase() === String(m).toLowerCase()); }
   function storyCard(s, lead) {
     const id = `gw${s.week}-${s.match.home}-${s.match.away}`;
     return `<article class="gz-story${lead ? " gz-story--lead" : ""}${s.article ? " gz-story--report" : ""}${s.derby ? ` is-derby derby--${esc(s.derby.slug)}` : ""}" id="${id}">
@@ -3299,7 +3348,7 @@
     const recap = `<div class="recap-dl">
         <button type="button" class="gz-btn gz-btn--ghost" data-recap="${wk.week}">Download GW${wk.week} recap (2 images)</button>
       </div>`;
-    root.innerHTML = awardsPage ? podiumHTML(wk.week) + xis + awards + finishesHTML(wk.week) + recap : front;
+    root.innerHTML = awardsPage ? podiumHTML(wk.week) + xis + awards + finishesHTML(wk.week) + recap : front + deskHTML();
     if (Object.keys(state.players || {}).length) loadPhotos($$("[data-photo]", root).map((e) => e.dataset.photo), root);
     countUp(root);
   }
@@ -3434,7 +3483,9 @@
     const sb = e.target.closest("[data-share]");
     if (sb) { shareStory(sb.dataset.share, sb); return; }
     const ib = e.target.closest("[data-img]");
-    if (ib) saveImage(ib.dataset.img, ib);
+    if (ib) { saveImage(ib.dataset.img, ib); return; }
+    const wr = e.target.closest("[data-writer]");
+    if (wr) openWriter(wr.dataset.writer);
   });
 
   // ---------- DRAFT BOARD ----------
