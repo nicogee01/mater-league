@@ -2979,7 +2979,7 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 /* League table page: scoring splits and the goals / assists leaderboard */
 .split-wrap { margin-top: var(--s7, 48px); }
 .split-head p { margin: 4px 0 var(--s3); color: var(--muted); font-size: 14px; max-width: 70ch; }
-.split-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border-radius: 14px; overflow: hidden; }
+.split-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); }
 .split-table th, .split-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 .split-table thead th { font: 700 11px var(--f-label); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--bg); }
 .split-table thead .sort { all: unset; cursor: pointer; }
@@ -3010,3 +3010,10 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
   .ga-row { grid-template-columns: 24px minmax(0, 1fr) 40px; }
   .ga-bar { grid-column: 2 / -1; grid-row: 2; }
 }
+/* wide tables: once you swipe sideways, the pinned club column shrinks to just the crest (names come back at the left edge) */
+.table-scroll.is-scrolled .club-cell .name, .table-scroll.is-scrolled .club-cell .mgr,
+.table-scroll.is-scrolled .split-club > span:not(.crest) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.table-scroll.is-scrolled .league-table th.c-club, .table-scroll.is-scrolled .split-table thead .c-club { font-size: 0; }
+.table-scroll.is-scrolled .club-cell button, .table-scroll.is-scrolled .club-cell { gap: 0; }
+/* the splits table keeps its club column pinned (no overflow on the table itself) */
+.split-table .c-club { box-shadow: 1px 0 0 var(--line); }

@@ -1388,7 +1388,7 @@
       <div class="table-scroll"><table class="split-table">
         <thead><tr><th scope="col" class="c-club">Club</th>${SPLIT_COLS.map(([k, lab, tip]) => { const on = splitSort.key === k;
           return `<th scope="col" aria-sort="${on ? (splitSort.dir < 0 ? "descending" : "ascending") : "none"}"><button type="button" class="sort${on ? " is-on" : ""}" data-split="${k}" title="${esc(tip)}">${lab}</button></th>`; }).join("")}</tr></thead>
-        <tbody>${rows.map((r) => `<tr><th scope="row" class="c-club"><span class="split-club">${crest(r.t)}<span>${club(r.t)}<small>${r.t.w}-${r.t.d}-${r.t.l}</small></span></span></th>${SPLIT_COLS.map(([k]) => cell(r, k)).join("")}</tr>`).join("")}</tbody>
+        <tbody>${rows.map((r) => `<tr><th scope="row" class="c-club" title="${esc(r.t.name)}"><span class="split-club">${crest(r.t)}<span>${club(r.t)}<small>${r.t.w}-${r.t.d}-${r.t.l}</small></span></span></th>${SPLIT_COLS.map(([k]) => cell(r, k)).join("")}</tr>`).join("")}</tbody>
       </table></div>
       <p class="chart-note">Swing is the standard deviation of a club's weekly scores. Lucky wins and hard-luck losses use each gameweek's median score (the middle of all eight).</p>`;
   }
@@ -1399,6 +1399,12 @@
     splitSort = splitSort.key === key ? { key, dir: -splitSort.dir } : { key, dir: -1 };
     renderSplits();
   });
+
+  // swiping a wide table sideways collapses its pinned club column to crests
+  document.addEventListener("scroll", (e) => {
+    const sc = e.target;
+    if (sc && sc.classList && sc.classList.contains("table-scroll")) sc.classList.toggle("is-scrolled", sc.scrollLeft > 8);
+  }, true);
 
   // ---- goals, assists and more by club (League table page): what each club's starters produced in counted lineups ----
   const GA_STATS = [["g", "Goals"], ["at", "Assists"], ["ga", "Goals + assists"], ["cs", "Clean sheets"], ["sv", "Saves"], ["kp", "Key passes"], ["cards", "Cards"]];
