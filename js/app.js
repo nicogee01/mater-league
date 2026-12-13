@@ -1349,6 +1349,104 @@
     if (tr && !e.target.closest("button")) location.href = `clubs.html#club-${tr.dataset.roster}`;
   });
 
+
+  // ---- scoring splits (League table page): how each club scores and concedes in wins and in losses ----
+  const SPLIT_COLS = [
+    ["avgPf", "Avg PF", "Points scored per gameweek"], ["avgPa", "Avg PA", "Points scored against them per gameweek"],
+    ["pfW", "PF in wins", "Average score in their wins"], ["pfL", "PF in losses", "Average score in their losses"],
+    ["paW", "PA in wins", "What opponents averaged in their wins"], ["paL", "PA in losses", "What opponents averaged in their losses"],
+    ["hi", "High", "Best score"], ["lo", "Low", "Worst score"],
+    ["sd", "Swing", "Standard deviation of their scores: lower is more consistent"],
+    ["lucky", "Lucky W", "Wins while scoring below that week's median"], ["hard", "Hard-luck L", "Losses while scoring above that week's median"],
+  ];
+  let splitSort = { key: "avgPf", dir: -1 };
+  function splitRows() {
+    const med = weekMedians();
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    return state.teams.map((t) => {
+      const g = t.games, w = g.filter((x) => x.res === "W"), l = g.filter((x) => x.res === "L"), sc = g.map((x) => x.score);
+      const m = mean(sc);
+      return { t, n: g.length, avgPf: mean(sc), avgPa: mean(g.map((x) => x.oppScore)),
+        pfW: mean(w.map((x) => x.score)), pfL: mean(l.map((x) => x.score)), paW: mean(w.map((x) => x.oppScore)), paL: mean(l.map((x) => x.oppScore)),
+        hi: sc.length ? Math.max(...sc) : null, lo: sc.length ? Math.min(...sc) : null,
+        sd: sc.length > 1 ? Math.sqrt(sc.reduce((a, x) => a + (x - m) ** 2, 0) / sc.length) : null,
+        lucky: w.filter((x) => x.score < med[x.week]).length, hard: l.filter((x) => x.score > med[x.week]).length };
+    });
+  }
+  function renderSplits() {
+    const el = $("#tableSplits");
+    if (!el || !state.hasResults) return;
+    const rows = splitRows().sort((a, b) => ((b[splitSort.key] ?? -Infinity) - (a[splitSort.key] ?? -Infinity)) * -splitSort.dir || a.t.pos - b.t.pos);
+    // per column: who leads (gold) and who trails (red); for PA, Swing and hard-luck, lower is better
+    const lowGood = new Set(["sd"]), plain = new Set(["avgPa", "paW", "paL", "lucky", "hard"]);   // points against and luck aren't achievements: no colour
+    const ext = Object.fromEntries(SPLIT_COLS.map(([k]) => { const v = rows.map((r) => r[k]).filter((x) => x != null); return [k, [Math.max(...v), Math.min(...v)]]; }));
+    const cell = (r, k) => { const v = r[k]; if (v == null) return `<td class="dim">–</td>`;
+      const [hi, lo] = ext[k], best = plain.has(k) ? null : lowGood.has(k) ? lo : hi, worst = plain.has(k) ? null : lowGood.has(k) ? hi : lo;
+      const txt = ["lucky", "hard"].includes(k) ? v : num(v, 1);
+      return `<td class="${hi !== lo && v === best ? "is-best" : hi !== lo && v === worst ? "is-worst" : ""}">${txt}</td>`; };
+    el.innerHTML = `<div class="split-head"><h2 class="subhead">Scoring splits</h2><p>How each club scores, and what they face, in wins and in losses. In the scoring columns gold is the best and red the worst. Tap a header to sort.</p></div>
+      <div class="table-scroll"><table class="split-table">
+        <thead><tr><th scope="col" class="c-club">Club</th>${SPLIT_COLS.map(([k, lab, tip]) => { const on = splitSort.key === k;
+          return `<th scope="col" aria-sort="${on ? (splitSort.dir < 0 ? "descending" : "ascending") : "none"}"><button type="button" class="sort${on ? " is-on" : ""}" data-split="${k}" title="${esc(tip)}">${lab}</button></th>`; }).join("")}</tr></thead>
+        <tbody>${rows.map((r) => `<tr><th scope="row" class="c-club"><span class="split-club">${crest(r.t)}<span>${club(r.t)}<small>${r.t.w}-${r.t.d}-${r.t.l}</small></span></span></th>${SPLIT_COLS.map(([k]) => cell(r, k)).join("")}</tr>`).join("")}</tbody>
+      </table></div>
+      <p class="chart-note">Swing is the standard deviation of a club's weekly scores. Lucky wins and hard-luck losses use each gameweek's median score (the middle of all eight).</p>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-split]");
+    if (!b) return;
+    const key = b.dataset.split;
+    splitSort = splitSort.key === key ? { key, dir: -splitSort.dir } : { key, dir: -1 };
+    renderSplits();
+  });
+
+  // ---- goals, assists and more by club (League table page): what each club's starters produced in counted lineups ----
+  const GA_STATS = [["g", "Goals"], ["at", "Assists"], ["ga", "Goals + assists"], ["cs", "Clean sheets"], ["sv", "Saves"], ["kp", "Key passes"], ["cards", "Cards"]];
+  const ga = { stat: "g", data: null, loading: false };
+  async function loadGA() {
+    if (ga.data || ga.loading) return;
+    ga.loading = true;
+    let weeks = [];
+    try { weeks = await loadWeeklyStats(); } catch (_) {}
+    const val = (l, k) => (k === "ga" ? (l.g || 0) + (l.at || 0) : k === "cards" ? (l.yc || 0) + (l.rc || 0) : l[k] || 0);
+    const byWeek = Object.fromEntries(weeks.map((x) => [x.week, x.stats || {}]));
+    const data = {};
+    for (const r of state.lineups || []) {
+      if (r.slot === "BN") continue;
+      const t = state.byRoster[rosterOf(r.manager)], l = (byWeek[+r.week] || {})[r.player_id];
+      if (!t || !l) continue;
+      const d = (data[t.rosterId] ||= { tot: {}, players: {} });
+      const pl = (d.players[r.player_id] ||= { pid: r.player_id, name: r.player });
+      for (const [k] of GA_STATS) { const v = val(l, k); if (!v) continue; d.tot[k] = (d.tot[k] || 0) + v; pl[k] = (pl[k] || 0) + v; }
+    }
+    ga.data = data;
+    renderGA();
+  }
+  function renderGA() {
+    const el = $("#tableGA");
+    if (!el) return;
+    if (!ga.data) { el.innerHTML = `<h2 class="subhead">Goals, assists and more</h2><div class="skeleton" style="height:240px"></div>`; loadGA(); return; }
+    const k = ga.stat, lab = GA_STATS.find((x) => x[0] === k)[1];
+    const rows = state.teams.map((t) => { const d = ga.data[t.rosterId] || { tot: {}, players: {} };
+      const top = Object.values(d.players).filter((p) => p[k]).sort((a, b) => b[k] - a[k])[0];
+      return { t, v: d.tot[k] || 0, top }; }).sort((a, b) => b.v - a.v || a.t.pos - b.t.pos);
+    const max = Math.max(1, ...rows.map((r) => r.v));
+    el.innerHTML = `<div class="split-head"><h2 class="subhead">Goals, assists and more</h2><p>What each club's starters have produced this season, counting only players in the XI that week.</p></div>
+      <div class="filters ga-pick" role="group" aria-label="Stat">${GA_STATS.map(([key, l]) => `<button type="button" class="chip${key === k ? " is-active" : ""}" data-gastat="${key}" aria-pressed="${key === k}">${l}</button>`).join("")}</div>
+      <ol class="ga-list">${rows.map((r, i) => `<li class="ga-row${i === 0 && r.v ? " is-top" : ""}">
+          <span class="ga-rank">${i + 1}</span>
+          <span class="ga-club">${crest(r.t)}<span><b>${club(r.t)}</b><small>${r.top ? `Top: ${plink(r.top.pid, r.top.name)} (${r.top[k]})` : "–"}</small></span></span>
+          <span class="ga-bar" aria-hidden="true"><i style="width:${((r.v / max) * 100).toFixed(1)}%"></i></span>
+          <b class="ga-val">${r.v}</b></li>`).join("")}</ol>
+      <p class="chart-note">${lab} by starters in each club's counted XI, from Sleeper's match stats. Bench players don't count.${k === "cs" ? " Every starter who kept a clean sheet counts once, so a back four that keeps one adds four or five." : ""} Cards are yellow plus red.</p>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gastat]");
+    if (!b) return;
+    ga.stat = b.dataset.gastat;
+    renderGA();
+  });
+
   // ---------- HEAD-TO-HEAD ----------
   // ---------- CSV DATA (data/matchups.csv, data/cup.csv) ----------
   // Small CSV reader: handles quoted fields, blank lines and a header row.
@@ -4998,7 +5096,7 @@
     try {
       const [league, users, rosters, sportState, matchRows, cupRows, emblems, lineupRows, fixtureRows] = await Promise.all([
         get(`/league/${LEAGUE_ID}`), get(`/league/${LEAGUE_ID}/users`), get(`/league/${LEAGUE_ID}/rosters`), get(`/state/${SPORT}`).catch(() => ({})),
-        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") || $("#bracket") ? getCSV("data/lineups.csv") : [],
+        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") || $("#bracket") || $("#tableGA") ? getCSV("data/lineups.csv") : [],
         $("#muList") || $("#prResults") ? getCSV("data/fixtures.csv") : [],
       ]);
       state.lineups = lineupRows;
@@ -5026,6 +5124,8 @@
       renderHero();
       renderHomeSnap();
       renderTable();
+      renderSplits();
+      renderGA();
       renderClubs();
       renderH2HPicker();
       renderMatrix();

@@ -2975,3 +2975,38 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 /* tie sheet: an upcoming leg shows current lineups */
 .tie-leg__soon { margin: 0 0 var(--s3); padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px dashed var(--line-2); color: var(--muted); font-size: 14px; text-align: center; }
 .tie-leg__score i { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+
+/* League table page: scoring splits and the goals / assists leaderboard */
+.split-wrap { margin-top: var(--s7, 48px); }
+.split-head p { margin: 4px 0 var(--s3); color: var(--muted); font-size: 14px; max-width: 70ch; }
+.split-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border-radius: 14px; overflow: hidden; }
+.split-table th, .split-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.split-table thead th { font: 700 11px var(--f-label); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--bg); }
+.split-table thead .sort { all: unset; cursor: pointer; }
+.split-table thead .sort.is-on, .split-table thead .sort:hover { color: var(--ink); }
+.split-table thead .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.split-table .c-club { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.split-table thead .c-club { background: var(--bg); }
+.split-club { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.split-club .crest { width: 26px; height: 26px; }
+.split-club small { display: block; font-weight: 500; color: var(--faint); font-size: 12px; }
+.split-table td.is-best { color: #8a6a24; font-weight: 700; background: rgba(243, 227, 181, 0.45); }
+.split-table td.is-worst { color: var(--accent); font-weight: 700; background: rgba(200, 16, 46, 0.06); }
+.ga-pick { margin: 0 0 var(--s3); }
+.ga-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ga-row { display: grid; grid-template-columns: 28px minmax(0, 1.4fr) minmax(60px, 1fr) 48px; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.ga-row.is-top { border-color: rgba(138, 106, 36, 0.6); background: rgba(243, 227, 181, 0.35); }
+.ga-rank { font-family: var(--f-display); font-size: 20px; color: var(--faint); text-align: center; }
+.ga-row.is-top .ga-rank { color: #8a6a24; }
+.ga-club { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ga-club .crest { width: 30px; height: 30px; flex: none; }
+.ga-club b { display: block; font-size: 15px; }
+.ga-club small { display: block; color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.ga-bar i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
+.ga-row.is-top .ga-bar i { background: #8a6a24; }
+.ga-val { font-family: var(--f-display); font-size: 22px; font-weight: 400; text-align: right; }
+@media (max-width: 640px) {
+  .ga-row { grid-template-columns: 24px minmax(0, 1fr) 40px; }
+  .ga-bar { grid-column: 2 / -1; grid-row: 2; }
+}
