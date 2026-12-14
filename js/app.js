@@ -2145,112 +2145,115 @@
   };
   // record categories drive the scoreboard colours and filters
   const CATS = { glory: "Glory", shame: "Shame", market: "Transfer market", matchday: "Matchday" };
-  const CAT_OF = {
-    "Golden Boot": "glory", "Tactical Genius": "glory", "Longest Winning Streak": "glory", "In Form": "glory",
-    "Highest Score of the Season": "glory", "Most Consistent Scorer": "glory",
-    "Tinkerman Award": "shame", "Hard Luck FC": "shame", "Longest Losing Streak": "shame", "Wooden Spoon": "shame",
-    "Most Inconsistent Scorer": "shame", "Costliest Bench Blunder": "shame", "Robbed by the Bench": "shame",
-    "Chequebook Manager": "market", "Record Signing": "market", "Super Agent": "market",
-    "Biggest Blowout": "matchday", "Closest Game": "matchday", "Lowest Winning Score": "matchday",
-    "Highest Scoring Matchup": "matchday", "Lowest Scoring Matchup": "matchday",
-  };
+  // Every record is a ranked list: the holder plus the next five closest. An entry tied to one match carries
+  // { week, home, away } so it opens that match's team sheets.
   function renderRecords() {
     if (!$("#recRows")) return;
     const T = state.teams;
-    const top = (f) => [...T].sort((a, b) => f(b) - f(a))[0];
     const cards = [];
-    // who: a team object, or a list of team objects for ties
-    const add = (tone, icon, title, who, val, blurb, mentions) => who && cards.push({ tone, icon, title, who: [].concat(who), val, blurb, mentions });
-
-    // --- live from Sleeper ---
-    const boot = top((t) => t.pf);
-    add("gold", "trophy", "Golden Boot", boot, num(boot.pf), "Most points scored this season.");
-    const genius = top(eff);
-    add("cyan", "target", "Tactical Genius", genius, Math.round(eff(genius) * 100) + "%", "Best lineup efficiency: points scored vs the best possible XI.");
-    const bench = top((t) => t.pp - t.pf);
-    add("pink", "bench", "Tinkerman Award", bench, num(bench.pp - bench.pf), "Most points left on the bench. Rotate less.");
-    const unlucky = top((t) => t.pa);
-    add("pink", "rain", "Hard Luck FC", unlucky, num(unlucky.pa), "Most points conceded. Opponents always turn up against them.");
-
-    const start = (state.league.settings && state.league.settings.start_week) || 1;
-    const runs = T.flatMap((t) => streakRuns(t, start).map((r) => ({ t, ...r })));
-    const wk = (r) => (r.start === r.end ? `Week ${r.start}` : `Weeks ${r.start}–${r.end}`);
-    const longest = (type) => {
-      const list = runs.filter((r) => r.type === type);
-      const max = Math.max(0, ...list.map((r) => r.len));
-      return { max, ties: list.filter((r) => r.len === max) };
+    const add = (cat, tone, icon, title, blurb, entries) => {
+      const list = (entries || []).filter(Boolean).slice(0, 6);
+      if (list.length) cards.push({ cat, tone, icon, title, blurb, entries: list, who: [].concat(list[0].who), val: list[0].val });
     };
-    const ws = longest("W"), ls = longest("L");
-    if (ws.max) add("green", "trend", "Longest Winning Streak", ws.ties.map((r) => r.t), `${ws.max} games`, ws.ties.map((r) => `${r.t.name}, ${wk(r)}`).join(" · "));
-    if (ls.max) add("pink", "down", "Longest Losing Streak", ls.ties.map((r) => r.t), `${ls.max} games`, ls.ties.map((r) => `${r.t.name}, ${wk(r)}`).join(" · "));
-    const hot = streakLeader();
-    if (hot) add("green", "flame", "In Form", hot, hot.streak, "Longest current winning run.");
-    const spoon = T[T.length - 1];
-    add("pink", "spoon", "Wooden Spoon", spoon, `${spoon.w}-${spoon.l}`, "Bottom of the table. Plenty of season left, maybe.");
+    const rank = (items, f, dir = -1) => [...items].sort((a, b) => (f(b) - f(a)) * -dir);   // dir -1 = biggest first
+    const teamEntry = (t, val, sub = "") => ({ who: [t], val, sub });
+
+    // --- season-long, from Sleeper ---
+    add("glory", "gold", "trophy", "Golden Boot", "Most points scored this season.", rank(T, (t) => t.pf).map((t) => teamEntry(t, num(t.pf), `${t.w}-${t.d}-${t.l}`)));
+    add("glory", "cyan", "target", "Tactical Genius", "Best lineup efficiency: points scored against the best possible XI.", rank(T, eff).map((t) => teamEntry(t, Math.round(eff(t) * 100) + "%", `${num(t.pf)} of ${num(t.pp)} possible`)));
+    add("shame", "pink", "bench", "Tinkerman Award", "Most points left on the bench this season. Rotate less.", rank(T, (t) => t.pp - t.pf).map((t) => teamEntry(t, num(t.pp - t.pf), `${Math.round(eff(t) * 100)}% efficiency`)));
+    add("shame", "pink", "rain", "Hard Luck FC", "Most points conceded. Opponents always turn up against them.", rank(T, (t) => t.pa).map((t) => teamEntry(t, num(t.pa), `${t.w}-${t.d}-${t.l}`)));
+
+    const startWk = (state.league.settings && state.league.settings.start_week) || 1;
+    const runs = T.flatMap((t) => streakRuns(t, startWk).map((r) => ({ t, ...r })));
+    const wkTxt = (r) => (r.start === r.end ? `Gameweek ${r.start}` : `Gameweeks ${r.start}–${r.end}`);
+    const streak = (type) => rank(runs.filter((r) => r.type === type), (r) => r.len).map((r) => ({ who: [r.t], val: `${r.len} games`, sub: wkTxt(r) }));
+    add("glory", "green", "trend", "Longest Winning Streak", "The most wins in a row.", streak("W"));
+    add("shame", "pink", "down", "Longest Losing Streak", "The most defeats in a row.", streak("L"));
+    const cur = (t) => (t.streak && t.streak.endsWith("W") ? parseInt(t.streak, 10) : 0);
+    add("glory", "green", "flame", "In Form", "Longest current winning run.", rank(T.filter((t) => cur(t) > 0), cur).map((t) => teamEntry(t, t.streak, `${t.w}-${t.d}-${t.l}`)));
+    add("shame", "pink", "spoon", "Wooden Spoon", "Bottom of the table. Plenty of season left, maybe.", [...T].reverse().map((t) => teamEntry(t, `${t.w}-${t.l}`, `${ordinal(t.pos)} · ${num(t.pf)} pts`)));
+
     const ledger = faabLedger();
-    const spender = top((t) => ledger[t.rosterId].paid);
-    add("gold", "cash", "Chequebook Manager", spender, "$" + ledger[spender.rosterId].paid, `Most FAAB paid in winning bids, across ${ledger[spender.rosterId].signings} signings.`);
+    add("market", "gold", "cash", "Chequebook Manager", "Most FAAB paid in winning bids.", rank(T, (t) => ledger[t.rosterId].paid).filter((t) => ledger[t.rosterId].paid > 0)
+      .map((t) => teamEntry(t, "$" + ledger[t.rosterId].paid, `${ledger[t.rosterId].signings} paid signing${ledger[t.rosterId].signings === 1 ? "" : "s"}`)));
     const bids = state.txns.filter((t) => t.type === "waiver" && t.settings && t.settings.waiver_bid);
-    const recordBid = [...bids].sort((a, b) => b.settings.waiver_bid - a.settings.waiver_bid)[0];
-    if (recordBid) {
-      const rpid = Object.keys(recordBid.adds || {})[0], p = state.players[rpid];
-      add("gold", "pen", "Record Signing", state.byRoster[recordBid.roster_ids[0]], "$" + recordBid.settings.waiver_bid, `${p ? p.n : "A mystery man"}, the league's most expensive signing.`, p ? [[rpid, p.n]] : []);
-    }
+    add("market", "gold", "pen", "Record Signing", "The most expensive signings of the season.", rank(bids, (t) => t.settings.waiver_bid).map((tx) => {
+      const pid = Object.keys(tx.adds || {})[0], pl = state.players[pid];
+      return { who: [state.byRoster[tx.roster_ids[0]]].filter(Boolean), val: "$" + tx.settings.waiver_bid, sub: pl ? plink(pid, pl.n) : "A mystery man" };
+    }).filter((e) => e.who.length));
     const counts = {};
     state.txns.forEach((t) => t.roster_ids.forEach((id) => (counts[id] = (counts[id] || 0) + 1)));
-    const busy = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-    if (busy) add("cyan", "swap", "Super Agent", state.byRoster[busy[0]], busy[1] + " moves", "Most active in the window. Never met a free agent they didn't like.");
+    add("market", "cyan", "swap", "Super Agent", "Most active in the market. Never met a free agent they didn't like.",
+      rank(T.filter((t) => counts[t.rosterId]), (t) => counts[t.rosterId]).map((t) => teamEntry(t, counts[t.rosterId] + " moves")));
 
-    // --- from logged matchups ---
-    const LOCKED = ["Biggest Blowout", "Closest Game", "Highest Score of the Season", "Lowest Winning Score", "Highest Scoring Matchup",
-      "Lowest Scoring Matchup", "Most Inconsistent Scorer", "Most Consistent Scorer", "Costliest Bench Blunder", "Robbed by the Bench"];
+    // --- from logged matchups (and lineups for the individual records) ---
     if (state.hasResults) {
-      const M = state.results.map((m) => {
-        const homeWon = m.homePts >= m.awayPts;
-        return { ...m, win: homeWon ? m.home : m.away, loss: homeWon ? m.away : m.home, wp: Math.max(m.homePts, m.awayPts), lp: Math.min(m.homePts, m.awayPts) };
-      });
-      const extreme = (list, f, dir) => { const v = dir * Math.max(...list.map((x) => dir * f(x))); return { v, ties: list.filter((x) => Math.abs(f(x) - v) < 0.005) }; };
-      const game = (m) => `${teamName(m.win)} ${num(m.wp)}–${num(m.lp)} ${teamName(m.loss)}, GW ${m.week}`;
-      const winners = (ties) => ties.map((m) => state.byRoster[m.win]);
+      const M = state.results.map((m) => { const hw = m.homePts >= m.awayPts;
+        return { ...m, win: hw ? m.home : m.away, loss: hw ? m.away : m.home, wp: Math.max(m.homePts, m.awayPts), lp: Math.min(m.homePts, m.awayPts) }; });
+      const ref = (m) => ({ week: m.week, home: m.home, away: m.away });
+      const gameTxt = (m) => `${teamName(m.win)} ${num(m.wp)}–${num(m.lp)} ${teamName(m.loss)} · GW${m.week}`;
+      const byM = (m, val) => ({ who: [state.byRoster[m.win]], val, sub: esc(gameTxt(m)), match: ref(m) });
+      // one row per club per gameweek
+      const S = M.flatMap((m) => [[m.home, m.homePts, m.awayPts, m.homeBest], [m.away, m.awayPts, m.homePts, m.awayBest]]
+        .map(([id, sc, op, best]) => ({ id, t: state.byRoster[id], s: sc, op, best, week: m.week, m })));
+      const sTxt = (x) => `${x.s >= x.op ? "beat" : "lost to"} ${teamName(x.m.win === x.id ? x.m.loss : x.m.win)} ${num(x.s)}–${num(x.op)} · GW${x.week}`;
+      const byS = (x, val) => ({ who: [x.t], val, sub: esc(sTxt(x)), match: ref(x.m) });
 
-      const blow = extreme(M, (m) => m.wp - m.lp, 1);
-      add("pink", "swords", "Biggest Blowout", winners(blow.ties), "+" + num(blow.v), blow.ties.map(game).join(" · "));
-      const close = extreme(M, (m) => m.wp - m.lp, -1);
-      add("cyan", "ruler", "Closest Game", winners(close.ties), num(close.v), close.ties.map(game).join(" · "));
-      const scores = M.flatMap((m) => [{ id: m.home, s: m.homePts, week: m.week }, { id: m.away, s: m.awayPts, week: m.week }]);
-      const hi = extreme(scores, (s) => s.s, 1);
-      add("green", "zap", "Highest Score of the Season", hi.ties.map((s) => state.byRoster[s.id]), num(hi.v), hi.ties.map((s) => `GW ${s.week}`).join(" · "));
-      const lowWin = extreme(M, (m) => m.wp, -1);
-      add("gold", "pen", "Lowest Winning Score", winners(lowWin.ties), num(lowWin.v), lowWin.ties.map(game).join(" · "));
-      const hiT = extreme(M, (m) => m.wp + m.lp, 1);
-      add("green", "flame", "Highest Scoring Matchup", winners(hiT.ties), num(hiT.v), hiT.ties.map(game).join(" · "));
-      const loT = extreme(M, (m) => m.wp + m.lp, -1);
-      add("pink", "rain", "Lowest Scoring Matchup", winners(loT.ties), num(loT.v), loT.ties.map(game).join(" · "));
+      add("glory", "green", "zap", "Highest Score of the Season", "The biggest single-gameweek totals.", rank(S, (x) => x.s).map((x) => byS(x, num(x.s))));
+      add("shame", "pink", "rain", "Lowest Score of the Season", "The smallest single-gameweek totals.", rank(S, (x) => x.s, 1).map((x) => byS(x, num(x.s))));
+      add("shame", "pink", "down", "Highest Losing Score", "Scored big and still lost.", rank(S.filter((x) => x.s < x.op), (x) => x.s).map((x) => byS(x, num(x.s))));
+      add("matchday", "pink", "swords", "Biggest Blowout", "The widest winning margins.", rank(M, (m) => m.wp - m.lp).map((m) => byM(m, "+" + num(m.wp - m.lp))));
+      add("matchday", "cyan", "ruler", "Closest Game", "The narrowest margins.", rank(M, (m) => m.wp - m.lp, 1).map((m) => byM(m, num(m.wp - m.lp))));
+      add("matchday", "gold", "pen", "Lowest Winning Score", "Won it anyway.", rank(M, (m) => m.wp, 1).map((m) => byM(m, num(m.wp))));
+      add("matchday", "green", "flame", "Highest Scoring Matchup", "Both sides together.", rank(M, (m) => m.wp + m.lp).map((m) => byM(m, num(m.wp + m.lp))));
+      add("matchday", "pink", "rain", "Lowest Scoring Matchup", "Both sides together.", rank(M, (m) => m.wp + m.lp, 1).map((m) => byM(m, num(m.wp + m.lp))));
+
+      // weekly highs and lows, 100-point weeks
+      const weeks = [...new Set(S.map((x) => x.week))];
+      const tally = (pick) => { const c = {}; weeks.forEach((w) => { const xs = S.filter((x) => x.week === w); pick(xs).forEach((x) => (c[x.id] = (c[x.id] || 0) + 1)); }); return c; };
+      const tops = tally((xs) => { const v = Math.max(...xs.map((x) => x.s)); return xs.filter((x) => x.s === v); });
+      const lows = tally((xs) => { const v = Math.min(...xs.map((x) => x.s)); return xs.filter((x) => x.s === v); });
+      const hundred = {}; S.forEach((x) => { if (x.s >= 100) hundred[x.id] = (hundred[x.id] || 0) + 1; });
+      const countRec = (c, unit) => rank(T.filter((t) => c[t.rosterId]), (t) => c[t.rosterId]).map((t) => teamEntry(t, `${c[t.rosterId]} ${unit}${c[t.rosterId] === 1 ? "" : "s"}`, `${t.w}-${t.d}-${t.l}`));
+      add("glory", "gold", "trophy", "Top of the Week", "Most gameweeks with the league's highest score.", countRec(tops, "week"));
+      add("shame", "pink", "spoon", "Bottom of the Week", "Most gameweeks with the league's lowest score.", countRec(lows, "week"));
+      add("glory", "green", "zap", "Century Club", "Most 100-point gameweeks.", countRec(hundred, "time"));
+      const apPct = (t) => (t.allPlay ? t.allPlay.w / Math.max(1, t.allPlay.w + t.allPlay.l + t.allPlay.d) : 0);
+      add("glory", "cyan", "scale", "Best All-Play Record", "The record if every club played every other club every gameweek.",
+        rank(T.filter((t) => t.allPlay), apPct).map((t) => teamEntry(t, `${t.allPlay.w}-${t.allPlay.l}`, `${Math.round(apPct(t) * 100)}% · actual ${t.w}-${t.l}`)));
+      const med = weekMedians();
+      const lucky = {}; S.forEach((x) => { if (x.s > x.op && x.s < med[x.week]) lucky[x.id] = (lucky[x.id] || 0) + 1; });
+      add("matchday", "gold", "pen", "Lucky Escapes", "Wins while scoring below that gameweek's median.", countRec(lucky, "win"));
+
       const sd = T.filter((t) => t.stdDev != null);
-      if (sd.length) {
-        const inc = extreme(sd, (t) => t.stdDev, 1), con = extreme(sd, (t) => t.stdDev, -1);
-        add("pink", "wave", "Most Inconsistent Scorer", inc.ties, num(inc.v) + " sd", "Biggest week-to-week swings.");
-        add("cyan", "scale", "Most Consistent Scorer", con.ties, num(con.v) + " sd", "Metronomic. You know what you're getting.");
-      }
-      const lg = T.flatMap((t) => t.games.filter((g) => Number.isFinite(g.best)).map((g) => ({ t, ...g })));
-      if (lg.length) {
-        const blunder = extreme(lg, (g) => g.best - g.score, 1);
-        add("pink", "bench", "Costliest Bench Blunder", blunder.ties.map((g) => g.t), num(blunder.v), blunder.ties.map((g) => `Scored ${num(g.score)} with ${num(g.best)} available, GW ${g.week}`).join(" · "));
-        const maxR = Math.max(...T.map((t) => t.robbed));
-        if (maxR > 0) add("pink", "down", "Robbed by the Bench", T.filter((t) => t.robbed === maxR), `${maxR} loss${maxR > 1 ? "es" : ""}`, "Defeats that the best lineup would have won.");
-      }
-    }
-    const unlocked = new Set(cards.map((c) => c.title));
-    const locked = LOCKED.filter((l) => !unlocked.has(l));
+      add("glory", "cyan", "scale", "Most Consistent Scorer", "Smallest week-to-week swings (standard deviation).", rank(sd, (t) => t.stdDev, 1).map((t) => teamEntry(t, num(t.stdDev) + " sd")));
+      add("shame", "pink", "wave", "Most Inconsistent Scorer", "Biggest week-to-week swings (standard deviation).", rank(sd, (t) => t.stdDev).map((t) => teamEntry(t, num(t.stdDev) + " sd")));
 
-    // ---- render as a stadium scoreboard: a rotating spotlight plus a split-flap board ----
-    cards.forEach((c) => (c.cat = CAT_OF[c.title] || "glory"));
-    const lockedRows = locked.map((title) => ({ title, cat: CAT_OF[title] || "matchday", locked: true }));
+      const withBest = S.filter((x) => Number.isFinite(x.best));
+      add("shame", "pink", "bench", "Costliest Bench Blunder", "The most points left on the bench in one gameweek.",
+        rank(withBest, (x) => x.best - x.s).map((x) => ({ who: [x.t], val: num(x.best - x.s), sub: esc(`Scored ${num(x.s)} with ${num(x.best)} available · GW${x.week}`), match: ref(x.m) })));
+      add("glory", "cyan", "target", "Perfect Lineups", "Gameweeks where the XI picked was the best one available.",
+        countRec(withBest.reduce((c, x) => { if (x.best - x.s < 0.01) c[x.id] = (c[x.id] || 0) + 1; return c; }, {}), "week"));
+      add("shame", "pink", "down", "Robbed by the Bench", "Defeats that the best possible lineup would have won.",
+        rank(T.filter((t) => t.robbed > 0), (t) => t.robbed).map((t) => teamEntry(t, `${t.robbed} loss${t.robbed > 1 ? "es" : ""}`)));
+
+      // individual performances, from the logged starting XIs and benches
+      const logged = new Set(M.map((m) => m.week));   // finished gameweeks only, not one still being played
+      const L = (state.lineups || []).map((r) => ({ r, pts: +r.pts || 0, week: +r.week, id: rosterOf(r.manager) })).filter((x) => state.byRoster[x.id] && logged.has(x.week));
+      const mOf = (x) => M.find((m) => m.week === x.week && (m.home === x.id || m.away === x.id));
+      const pEntry = (x) => { const m = mOf(x); return { who: [state.byRoster[x.id]], val: num(x.pts), sub: `${plink(x.r.player_id, x.r.player)} · GW${x.week}${x.r.slot === "BN" ? " · on the bench" : ""}`, match: m ? ref(m) : null }; };
+      const xi = L.filter((x) => x.r.slot !== "BN"), bn = L.filter((x) => x.r.slot === "BN");
+      add("glory", "gold", "zap", "Best Individual Performance", "The biggest single-gameweek scores by a starter.", rank(xi, (x) => x.pts).map(pEntry));
+      add("shame", "pink", "rain", "Worst Individual Performance", "The lowest single-gameweek scores by a starter.", rank(xi, (x) => x.pts, 1).map(pEntry));
+      add("shame", "pink", "bench", "Biggest Bench Haul", "The most points scored by one player sitting on the bench.", rank(bn, (x) => x.pts).map(pEntry));
+    }
+
+    // ---- render as a stadium scoreboard: a spotlight plus a split-flap board ----
     recState.cards = cards;
-    recState.rows = [...cards, ...lockedRows];
+    recState.rows = cards;
     renderRecordRows();
     setSpot(recState.spot < cards.length ? recState.spot : 0, false);
-    startSpot();
   }
 
   // --- split-flap tiles ---
@@ -2278,7 +2281,7 @@
     });
   }
 
-  const recState = { cards: [], rows: [], spot: 0, filter: "all", timer: 0, paused: false, hover: false };
+  const recState = { cards: [], rows: [], spot: 0, filter: "all" };
   const who = (c) => [...new Set(c.who)];
   function renderRecordRows() {
     const el = $("#recRows");
@@ -2310,52 +2313,35 @@
     $("#spotVal").innerHTML = flaps(c.val);
     $("#spotVal").setAttribute("aria-label", c.val);
     $("#spotWho").innerHTML = who(c).slice(0, 3).map((t) => crest(t, "lg")).join("") + `<b>${who(c).map(club).join(" & ")}</b>`;
-    $("#spotBlurb").innerHTML = linkNames(c.blurb, c.mentions);
+    $("#spotBlurb").textContent = c.blurb;
+    $("#spotRank").innerHTML = c.entries.map((e, i) => {
+      const inner = `<span class="rec-rank__n">${i + 1}</span><span class="rec-rank__who">${e.who.slice(0, 2).map((t) => crest(t)).join("")}<span><b>${e.who.map(club).join(" & ")}</b>${e.sub ? `<small>${e.sub}</small>` : ""}</span></span><span class="rec-rank__val">${esc(e.val)}</span>`;
+      return `<li class="${i === 0 ? "is-holder" : ""}">${e.match ? `<button type="button" class="rec-rank__row" data-match="${e.match.week}|${e.match.home}|${e.match.away}" title="Open the match">${inner}<span class="rec-rank__go" aria-hidden="true">›</span></button>` : `<div class="rec-rank__row">${inner}</div>`}</li>`;
+    }).join("");
     $("#spotCount").textContent = `${recState.spot + 1} / ${recState.cards.length}`;
     $("#spotIcon").innerHTML = ICONS[c.icon] || "";
     spot.setAttribute("aria-live", manual ? "polite" : "off");
     const body = $(".rec-spot__body", spot);
     body.classList.remove("is-in"); void body.offsetWidth; body.classList.add("is-in");
     spinFlaps($("#spotVal"));
-    const prog = $("#spotProg"); prog.classList.remove("is-run"); void prog.offsetWidth;
-    if (spotRunning()) prog.classList.add("is-run");
     $$(".rec-row[data-i]").forEach((r) => r.classList.toggle("is-on", +r.dataset.i === recState.spot));
-  }
-  const SPOT_MS = 7000;
-  const spotRunning = () => !recState.paused && !recState.hover && !reduceMotion() && recState.cards.length > 1;
-  function startSpot() {
-    clearInterval(recState.timer);
-    const prog = $("#spotProg");
-    if (!prog) return;
-    prog.classList.remove("is-run"); void prog.offsetWidth;
-    if (!spotRunning()) return;
-    prog.classList.add("is-run");
-    recState.timer = setInterval(() => setSpot(recState.spot + 1, false), SPOT_MS);
   }
   function bindRecords() {
     const spot = $("#recSpot");
     if (!spot) return;
-    $("#spotPrev").addEventListener("click", () => { setSpot(recState.spot - 1, true); startSpot(); });
-    $("#spotNext").addEventListener("click", () => { setSpot(recState.spot + 1, true); startSpot(); });
-    const pause = $("#spotPause");
-    pause.hidden = reduceMotion();
-    pause.addEventListener("click", () => {
-      recState.paused = !recState.paused;
-      pause.setAttribute("aria-pressed", String(recState.paused));
-      pause.setAttribute("aria-label", recState.paused ? "Play spotlight rotation" : "Pause spotlight rotation");
-      pause.innerHTML = recState.paused ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5z"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>';
-      startSpot();
+    $("#spotPrev").addEventListener("click", () => setSpot(recState.spot - 1, true));
+    $("#spotNext").addEventListener("click", () => setSpot(recState.spot + 1, true));
+    // an entry tied to a match opens that match's team sheets
+    spot.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-match]");
+      if (!m) return;
+      const [w, h, a] = m.dataset.match.split("|").map(Number);
+      openMatch(w, h, a);
     });
-    // rotation holds while the pointer or keyboard focus is on the spotlight
-    const hold = (v) => { recState.hover = v; startSpot(); };
-    spot.addEventListener("pointerenter", () => hold(true));
-    spot.addEventListener("pointerleave", () => hold(false));
-    spot.addEventListener("focusin", () => hold(true));
-    spot.addEventListener("focusout", (e) => { if (!spot.contains(e.relatedTarget)) hold(false); });
     $("#recRows").addEventListener("click", (e) => {
       const row = e.target.closest(".rec-row[data-i]");
       if (!row) return;
-      setSpot(+row.dataset.i, true); startSpot();
+      setSpot(+row.dataset.i, true);
       const r = spot.getBoundingClientRect();
       if (r.top < 0 || r.bottom > innerHeight) spot.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
     });
@@ -2373,6 +2359,43 @@
     }, { threshold: 0.15 }).observe($("#recRows"));
   }
   bindRecords();
+
+  // one league match: score, man of the match and both team sheets (opened from the Hall of Records)
+  const matchView = { week: 0, home: 0, away: 0 };
+  function openMatch(week, home, away) {
+    Object.assign(matchView, { week, home, away });
+    let dlg = $("#matchDlg");
+    if (!dlg) {
+      document.body.insertAdjacentHTML("beforeend", `<dialog class="pd tie-dlg" id="matchDlg" aria-labelledby="matchDlgTitle"><button type="button" class="pd__close" aria-label="Close">×</button><div id="matchDlgBody"></div></dialog>`);
+      dlg = $("#matchDlg");
+      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".pd__close")) dlg.close(); });
+    }
+    renderMatchDlg();
+    if (!dlg.open) dlg.showModal();
+  }
+  function renderMatchDlg() {
+    const body = $("#matchDlgBody"), { week, home, away } = matchView;
+    const m = state.results.find((x) => x.week === week && x.home === home && x.away === away);
+    if (!body || !m) return;
+    const A = state.byRoster[home], B = state.byRoster[away], sa = squadFor(home, week), sb = squadFor(away, week);
+    const win = m.homePts >= m.awayPts ? sa : sb;
+    const motm = win.xi.length ? win.xi.reduce((x, y) => (y.pts > x.pts ? y : x)) : null;
+    body.innerHTML = `
+      <header class="tie-head">
+        <p class="eyebrow">Gameweek ${week}</p>
+        <h2 class="visually-hidden" id="matchDlgTitle">${esc(A.name)} v ${esc(B.name)}</h2>
+        <div class="tie-head__clubs">
+          <span class="tie-head__club${m.homePts > m.awayPts ? " is-win" : ""}">${crest(A, "lg")}<b>${club(A)}</b></span>
+          <span class="tie-head__agg"><b>${num(m.homePts)}</b><i>–</i><b>${num(m.awayPts)}</b><small>final</small></span>
+          <span class="tie-head__club${m.awayPts > m.homePts ? " is-win" : ""}">${crest(B, "lg")}<b>${club(B)}</b></span>
+        </div>
+      </header>
+      ${motm ? `<p class="mu-card__motm"><span>Man of the match</span> ${plink(motm.pid, motm.name)} <b>${num(motm.pts)}</b></p>` : ""}
+      ${sa.xi.length || sb.xi.length ? `<div class="mu-sheets"><section class="mu-sheet" aria-label="${esc(A.name)} team sheet">${renderSheet(sa, motm)}</section><section class="mu-sheet" aria-label="${esc(B.name)} team sheet">${renderSheet(sb, motm)}</section></div>`
+        : `<p class="mu-card__none">Starting XIs for this gameweek aren't logged.</p>`}`;
+    loadPhotos($$("[data-photo]", body).map((e) => e.dataset.photo), body);
+    needPlOpp([week], renderMatchDlg);
+  }
 
   // ---------- McQUEEN CUP ----------
   // made-up draw and scores for the local preview (cup.html?mockcup); every leg "played"
@@ -5102,7 +5125,7 @@
     try {
       const [league, users, rosters, sportState, matchRows, cupRows, emblems, lineupRows, fixtureRows] = await Promise.all([
         get(`/league/${LEAGUE_ID}`), get(`/league/${LEAGUE_ID}/users`), get(`/league/${LEAGUE_ID}/rosters`), get(`/state/${SPORT}`).catch(() => ({})),
-        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") || $("#bracket") || $("#tableGA") ? getCSV("data/lineups.csv") : [],
+        getCSV("data/matchups.csv"), getCSV("data/cup.csv"), loadEmblems(), $("#muList") || $("#gzRoot") || $("#homeNews") || $("#clubGrid") || $("#derbies") || $("#bracket") || $("#tableGA") || $("#recRows") ? getCSV("data/lineups.csv") : [],
         $("#muList") || $("#prResults") ? getCSV("data/fixtures.csv") : [],
       ]);
       state.lineups = lineupRows;

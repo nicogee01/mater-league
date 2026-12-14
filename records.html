@@ -30,7 +30,7 @@
     </header>
 
     <section class="section section--page" aria-label="Hall of Records">
-      <section class="rec-spot" id="recSpot" aria-roledescription="carousel" aria-label="Record spotlight" data-cat="glory">
+      <section class="rec-spot" id="recSpot" aria-label="Record spotlight" data-cat="glory">
         <span class="rec-spot__lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <div class="rec-spot__body">
           <p class="rec-spot__cat"><span class="rec-spot__icon"><svg viewBox="0 0 24 24" aria-hidden="true" id="spotIcon"></svg></span><span id="spotCat">Glory</span></p>
@@ -38,14 +38,13 @@
           <div class="rec-spot__val" id="spotVal" role="img"></div>
           <div class="rec-spot__who" id="spotWho"></div>
           <p class="rec-spot__blurb" id="spotBlurb"></p>
+          <ol class="rec-rank" id="spotRank" aria-label="The top six"></ol>
         </div>
         <div class="rec-spot__controls">
           <button type="button" class="rec-spot__btn" id="spotPrev" aria-label="Previous record"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
-          <button type="button" class="rec-spot__btn" id="spotPause" aria-pressed="false" aria-label="Pause spotlight rotation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg></button>
           <button type="button" class="rec-spot__btn" id="spotNext" aria-label="Next record"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           <span class="rec-spot__count" id="spotCount"></span>
         </div>
-        <span class="rec-spot__prog" id="spotProg" aria-hidden="true"></span>
       </section>
 
       <div class="rec-board reveal">
@@ -60,7 +59,7 @@
           </div>
         </div>
         <ol class="rec-rows" id="recRows"></ol>
-        <p class="rec-board__note">Pick any record to put it in the spotlight. Locked rows unlock once matchups are logged.</p>
+        <p class="rec-board__note">Pick any record to put it in the spotlight with its top six. Entries from a single match open that match.</p>
       </div>
     </section>
   </main>

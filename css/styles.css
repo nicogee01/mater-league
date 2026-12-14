@@ -3017,3 +3017,22 @@ button.gz-story__writer:focus-visible { outline: 2px solid var(--accent); outlin
 .table-scroll.is-scrolled .club-cell button, .table-scroll.is-scrolled .club-cell { gap: 0; }
 /* the splits table keeps its club column pinned (no overflow on the table itself) */
 .split-table .c-club { box-shadow: 1px 0 0 var(--line); }
+
+/* Hall of Records: the top six under the spotlight */
+.rec-rank { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: 6px; max-width: 640px; }
+.rec-rank__row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-align: left; }
+button.rec-rank__row { cursor: pointer; }
+button.rec-rank__row:hover, button.rec-rank__row:focus-visible { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); }
+button.rec-rank__row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.rec-rank li.is-holder .rec-rank__row { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.12); }
+.rec-rank__n { font-family: var(--f-display); font-size: 18px; opacity: .75; text-align: center; }
+.rec-rank__who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rec-rank__who .crest { width: 26px; height: 26px; flex: none; }
+.rec-rank__who b { display: block; font-size: 14px; line-height: 1.2; }
+.rec-rank__who small { display: block; font-size: 12px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-rank__who small a { color: inherit; }
+.rec-rank__val { font-family: var(--f-display); font-size: 20px; white-space: nowrap; }
+.rec-rank__go { font-size: 20px; opacity: .6; }
+div.rec-rank__row .rec-rank__go { display: none; }
+.rec-rank__who > span { min-width: 0; }
+@media (max-width: 640px) { .rec-rank__row { grid-template-columns: 22px minmax(0, 1fr) auto 10px; gap: 8px; padding: 8px 10px; } .rec-rank__val { font-size: 17px; } }
