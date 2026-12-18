@@ -2418,6 +2418,7 @@ week,manager,slot,player_id,player,pts,proj,min
 15,austinclifton,DEF,1829,Milos Kerkez,12.75,4.33,90
 15,austinclifton,DEF,1779,Dan Burn,22.75,5.68,88
 15,austinclifton,DEF,9599,Luka Vuskovic,13.25,7.55,90
+15,austinclifton,DEF,1494,Pedro Porro,5.5,8.35,90
 15,austinclifton,MID,1830,Marcus Tavernier,5.5,9.59,72
 15,austinclifton,MID,2403,Declan Rice,14,10.01,90
 15,austinclifton,MID,1011,Morgan Gibbs-White,9,7.65,90
@@ -2430,7 +2431,6 @@ week,manager,slot,player_id,player,pts,proj,min
 15,austinclifton,BN,1719,Josko Gvardiol,-5,6.36,90
 15,austinclifton,BN,10118,Junior Kroupi,0,,26
 15,austinclifton,BN,12050,Costinha,2.25,,10
-15,austinclifton,BN,1494,Pedro Porro,5.5,8.35,90
 15,austinclifton,BN,1512,Micky van de Ven,10.25,4.77,90
 15,austinclifton,BN,3022,Sávio,0,,0
 15,austinclifton,BN,5240,Xavi Simons,0,,0
@@ -2484,6 +2484,7 @@ week,manager,slot,player_id,player,pts,proj,min
 15,GlenM22,DEF,6960,Michael Kayode,12.5,5.04,90
 15,GlenM22,DEF,9108,Jair Cunha,4.25,5.46,90
 15,GlenM22,DEF,2402,William Saliba,0,5.13,90
+15,GlenM22,DEF,14937,Ryan Giles,8.25,2.93,68
 15,GlenM22,MID,1766,Harvey Barnes,4,6.24,76
 15,GlenM22,MID,3213,Kiernan Dewsbury-Hall,5,8.69,90
 15,GlenM22,MID,4671,Darío Osorio,21.5,6.4,77
@@ -2499,7 +2500,6 @@ week,manager,slot,player_id,player,pts,proj,min
 15,GlenM22,BN,1258,James McAtee,0,,0
 15,GlenM22,BN,1874,Virgil van Dijk,0,,0
 15,GlenM22,BN,4382,Bradley Barcola,0,,0
-15,GlenM22,BN,14937,Ryan Giles,8.25,2.93,68
 15,officialmaje,GK,2399,David Raya,3.25,6.52,90
 15,officialmaje,DEF,2674,Ronald Araujo,20.75,7.02,90
 15,officialmaje,DEF,1721,Erling Haaland,17,10.56,90
@@ -2529,15 +2529,15 @@ week,manager,slot,player_id,player,pts,proj,min
 15,nictrn,MID,2046,Julio Enciso,5.5,7.17,73
 15,nictrn,MID,3041,Yéremy Pino,5.5,8.2,86
 15,nictrn,MID,2415,Martin Ødegaard,29,9.78,90
+15,nictrn,MID,1500,James Maddison,5.5,9.37,80
 15,nictrn,FWD,8595,Emmanuel Emegha,0,11.83,26
 15,nictrn,FWD,1823,Antoine Semenyo,1.5,9.46,45
+15,nictrn,FWD,1274,Oliver McBurnie,11,6.56,56
 15,nictrn,BN,4269,Christos Tzolis,20,9.43,82
 15,nictrn,BN,1118,Youri Tielemans,10,8.07,63
 15,nictrn,BN,3672,Yasin Ayari,0,,17
 15,nictrn,BN,1101,Pau Torres,0.25,,15
 15,nictrn,BN,1010,Taiwo Awoniyi,0,,0
-15,nictrn,BN,1274,Oliver McBurnie,11,6.56,56
-15,nictrn,BN,1500,James Maddison,5.5,9.37,80
 15,nictrn,BN,1649,Josh King,0,,0
 15,nictrn,BN,1707,Matheus Nunes,0,,0
 15,nictrn,BN,1919,Reece James,0,,0
@@ -2568,9 +2568,11 @@ week,manager,slot,player_id,player,pts,proj,min
 15,BottomCap,BN,5207,Noah Okafor,0,,0
 15,BottomCap,BN,10511,Dan Ballard,0,,0
 15,BottomCap,BN,14935,Mohamed Belloumi,9,9.99,22
+15,KingAbes,GK,12055,Konstantinos Tzolakis,22,4.31,90
 15,KingAbes,DEF,5210,Malick Thiaw,16.75,5.89,90
 15,KingAbes,DEF,1009,Murillo,-0.75,6.15,90
 15,KingAbes,DEF,10534,Pascal Struijk,7,4.46,90
+15,KingAbes,DEF,14938,Semi Ajayi,11.75,3.05,90
 15,KingAbes,MID,4864,Florian Wirtz,19.5,10.63,90
 15,KingAbes,MID,1865,Dominik Szoboszlai,13.5,11.31,90
 15,KingAbes,MID,1862,Cody Gakpo,9.5,9.36,90
@@ -2587,5 +2589,3 @@ week,manager,slot,player_id,player,pts,proj,min
 15,KingAbes,BN,2526,Matheus Cunha,0,,0
 15,KingAbes,BN,2959,Nobel Mendy,17,3.17,90
 15,KingAbes,BN,8614,Sorba Thomas,2.5,8.12,69
-15,KingAbes,BN,12055,Konstantinos Tzolakis,22,4.31,90
-15,KingAbes,BN,14938,Semi Ajayi,11.75,3.05,90
