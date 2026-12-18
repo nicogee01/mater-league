@@ -5,8 +5,8 @@
 --
 -- Round N = rankings after gameweek N. Rounds run every five gameweeks:
 --   N = 5, 10, 15, 20, 25, 30, 35 (ballots for any other week are refused).
---   * Results are revealed when every club has voted, OR one day before the
---     gameweek N+1 deadline, whichever comes first (as long as anyone voted).
+--   * Results are revealed when every club has voted, OR at the gameweek N+1
+--     deadline (just before the first kick-off), whichever comes first (as long as anyone voted).
 --   * Which clubs voted is never shown, only how many ballots are in.
 --   * Voting for a round closes the moment its results are revealed.
 -- Deadlines are the official Premier League ones (FPL API, 2026/27 season).
@@ -71,7 +71,7 @@ declare
   ballots   int := (select count(*) from public.pr_ballots where week = p_week);
   next_dl   timestamptz := (select deadline from public.pr_schedule where week = p_week + 1);
   this_dl   timestamptz := (select deadline from public.pr_schedule where week = p_week);
-  reveal_at timestamptz := coalesce(next_dl - interval '1 day', this_dl + interval '8 days');
+  reveal_at timestamptz := coalesce(next_dl, this_dl + interval '8 days');   -- the next gameweek's deadline (just before the first kick-off)
   revealed  boolean;
 begin
   revealed := ballots >= voters or (reveal_at is not null and now() >= reveal_at and ballots >= 1);

@@ -4574,7 +4574,7 @@
         ${data.closed
           ? `<p>Voting has closed and no ballots were cast this round.</p>`
           : revealAt
-            ? `<p>The rankings are revealed when all ${voters} clubs have voted, or on <b>${when(revealAt)}</b> (the day before Gameweek ${wk + 1}), whichever comes first. Voting closes at the reveal.</p>`
+            ? `<p>The rankings are revealed when all ${voters} clubs have voted, or on <b>${when(revealAt)}</b> (the Gameweek ${wk + 1} deadline, just before kick-off), whichever comes first. Voting closes at the reveal.</p>`
             : `<p>The rankings are revealed once all ${voters} clubs have voted.</p>`}
       </div>`;
       return;
