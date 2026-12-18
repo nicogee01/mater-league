@@ -257,6 +257,32 @@ window.MATER_ARTICLES = [
       "Up the Guppys' starters scored four goals of their own and kept two clean sheets, and it still came to 106.25. Dominic Calvert-Lewin, a trade signing in Gameweek 8 and one of the best additions anyone has made, scored twice for 22.5, with Gabriel Magalhães and Erling Haaland also on the scoresheet. Clubs whose starters score four or more goals have averaged 133.93 this season; only Pep's Retirement Fund, on 103.25 in Gameweek 2, have done less with them. Noni Madueke did not help. In a 1–1 North London derby he made 3.5 in 70 minutes, against a projection of 9.7.",
       "The decisive number is on the bench. Robin Roefs kept a clean sheet with four saves for 25.75, against a projection of 3.48, and Roefs in for David Raya would have won it 127–126. Instead Kingstown go into the run-in on their best form of the season, and nobody will want them in the McQueen Cup."
     ]
+  },
+  {
+    "week": 15,
+    "home": "austinclifton",
+    "away": "KingAbes",
+    "by": "kowalczyk",
+    "headline": "Monday Night in Hull: Kingstown Overturn an 18-Point Deficit to Beat the Title Chasers",
+    "body": [
+      "Last month the managers voted Kingstown the worst side in the league. On Monday night they beat the second-best one. Going into Hull against Spurs, Wonkeeland's Finest led 131.50–113.50. By full time Kingstown had won 146.50–137.00: the highest score of the week, their best of the season, a third straight win and five from the last six. Wonkeeland's 137 is now the highest losing score the Mater League has seen.",
+      "That Monday night did it. Hull kept a clean sheet against Spurs, and Kingstown had two of the men who kept it. Konstantinos Tzolakis, projected for 4.31, made five saves for 21.25, and Semi Ajayi added 11.75. Wonkeeland's Spurs right-back Pedro Porro made 5.5 in the same match. Man of the match, though, is Jean-Philippe Mateta: two goals for 24.5, and 59.5 points from his first three starts since he arrived as a free signing at the start of the month. Diego Gómez set up two for 23.5, Florian Wirtz kept a clean sheet with five key passes for 19.5 and Malick Thiaw kept another for 16.75. Kevin played 77 minutes for nothing and Murillo finished on −0.75, and it didn't matter.",
+      "Wonkeeland's Finest did plenty right. Justin Kluivert set one up with seven key passes for 23, Dan Burn kept a clean sheet for 22.75 and Jaidon Anthony scored and kept another for 18. But Bart Verbruggen made 1.25 in goal and Marcus Tavernier 5.5 against a projection of 9.59, and on this night there was no margin for it. Their best possible lineup, 146.25, would have lost by a quarter of a point.",
+      "Kingstown lead this season's series 2–1 and are 7–8, and the McQueen Cup quarter-final against Manzambi Magic is four gameweeks away. Wonkeeland's Finest are 10–5, now two wins behind Pep's Retirement Fund. I said Kingstown would be back. I didn't say they'd be this good."
+    ]
+  },
+  {
+    "week": 15,
+    "home": "officialmaje",
+    "away": "treyclif3",
+    "by": "pennock",
+    "headline": "Pep's Settle the Score With the Guppys and Go Two Clear at the Top",
+    "body": [
+      "Seven weeks ago Up the Guppys beat Pep's Retirement Fund by 80.5 points, the biggest margin in Mater League history. This week Pep's won the rematch 124.50–116.25, took the season series 2–1, and with Wonkeeland's Finest beaten by Kingstown, went two wins clear at 12–3. Results are what count. Pep's keep getting them.",
+      "Man of the match is Caoimhín Kelleher: a clean sheet and seven saves for 25.5, against a projection of 5.3. Pascal Groß scored for 22, Bruno Fernandes made six key passes for 18.5, Lewis Hall kept a clean sheet for 16.25, Kai Havertz scored for 15 and Nordi Mukiele set one up for 10. Daniel Muñoz finished on −1.75 and Víctor Muñoz made 1.5 in 63 minutes against a projection of 8.13, and Alysson scored twice in 15 minutes for 24 on the bench. A side that can leave 24 points out and still win at the Guppys is a side going somewhere.",
+      "Up the Guppys were not beaten for want of effort. John McGinn set one up, kept a clean sheet and made five key passes for 22.5, Ronald Araujo kept a clean sheet for 20.75, Pedro Neto set up two for 19.5 and Erling Haaland scored for 17. Elsewhere it thinned out. David Raya made 3.25 in goal, Gabriel Magalhães 2.5, Noni Madueke 0.5 in 72 minutes against a projection of 9.7, and Dominic Calvert-Lewin 5. Ian Maatsen's clean sheet was worth 13.75 on the bench, and their best possible lineup, 136, would have won it.",
+      "Up the Guppys are 6–9 after a second straight defeat. Pep's have been told for weeks that their record flatters them. Twelve wins from fifteen says otherwise."
+    ]
   }
 ];
 
