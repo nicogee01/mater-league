@@ -113,16 +113,21 @@ function fplFor(p) {
   for (const t of tries) { const hit = fplByKey[`${abbr}|${norm(t)}`]; if (hit) return hit.find((e) => norm(e.first_name)[0] === norm(p.first_name)[0]) || null; }
   return null;
 }
-// "Expected back 7 Nov" -> the first gameweek after that date
+// "Expected back 7 Nov" -> the first gameweek after that date. "Suspended until 29 Dec" -> the gameweek of his club's
+// first match on or after that date (FPL gives the day of the match he can play in, which can fall after the deadline)
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-function returnGw(news, nextGw) {
-  const m = /expected back (\d{1,2}) (\w{3})/i.exec(news || "");
+function returnGw(news, nextGw, abbr) {
+  const m = /(expected back|suspended until) (\d{1,2}) (\w{3})/i.exec(news || "");
   if (!m) return null;
-  const mon = MONTHS[m[2].toLowerCase()];
+  const mon = MONTHS[m[3].toLowerCase()];
   if (mon === undefined) return null;
   const now = new Date();
-  let d = new Date(Date.UTC(now.getUTCFullYear(), mon, +m[1]));
-  if (d < now - 60 * 864e5) d = new Date(Date.UTC(now.getUTCFullYear() + 1, mon, +m[1]));
+  let d = new Date(Date.UTC(now.getUTCFullYear(), mon, +m[2]));
+  if (d < now - 60 * 864e5) d = new Date(Date.UTC(now.getUTCFullYear() + 1, mon, +m[2]));
+  if (/^suspended/i.test(m[1])) {
+    const next = (fixturesBy[abbr] || []).filter((f) => f.at >= d).sort((a, b) => a.at - b.at)[0];
+    if (next) return Math.max(nextGw, next.gw);
+  }
   return Math.max(nextGw, gwForDate(d));
 }
 const overrides = {};
@@ -138,8 +143,8 @@ if (existsSync(OVERRIDES)) {
 const fixturesBy = {};
 for (const f of fixtures) {
   if (!f.event || f.finished) continue;
-  (fixturesBy[teamAbbr[f.team_h]] ||= []).push({ gw: f.event, opp: teamAbbr[f.team_a], home: true, d: f.team_h_difficulty });
-  (fixturesBy[teamAbbr[f.team_a]] ||= []).push({ gw: f.event, opp: teamAbbr[f.team_h], home: false, d: f.team_a_difficulty });
+  (fixturesBy[teamAbbr[f.team_h]] ||= []).push({ gw: f.event, opp: teamAbbr[f.team_a], home: true, d: f.team_h_difficulty, at: Date.parse(f.kickoff_time) });
+  (fixturesBy[teamAbbr[f.team_a]] ||= []).push({ gw: f.event, opp: teamAbbr[f.team_h], home: false, d: f.team_a_difficulty, at: Date.parse(f.kickoff_time) });
 }
 const eplClubs = new Set(Object.values(teamAbbr));
 
@@ -241,7 +246,7 @@ function buildModel(curGames, prevGames, weeksPlayed, nextGw, curTeams, prevTeam
     else if (fpl && fpl.status !== "a" && fpl.status !== "u") {
       note = fpl.news || "";
       const ch = fpl.chance_of_playing_next_round;
-      if (ch === 0) back = returnGw(fpl.news, nextGw) || nextGw + 5;   // out, date unknown: assume ~5 gameweeks
+      if (ch === 0) back = returnGw(fpl.news, nextGw, p.team_abbr) || nextGw + 5;   // out, date unknown: assume ~5 gameweeks
       else if (ch != null) nextChance = ch / 100;
     } else if (!fpl && /out|ir/i.test(p.injury_status || "")) { back = nextGw + 3; note = `Sleeper: ${p.injury_status}`; }
     if (fpl && fpl.status === "u") { back = SEASON_WEEKS + 1; note = fpl.news || "Unavailable"; }   // left the club / unavailable
