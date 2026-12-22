@@ -2461,6 +2461,7 @@ week,manager,slot,player_id,player,pts,proj,min
 15,treyclif3,DEF,1789,Lewis Hall,16.25,7.16,90
 15,treyclif3,DEF,4884,Nordi Mukiele,10,6.8,90
 15,treyclif3,DEF,2164,Daniel Muñoz,-1.75,8.4,90
+15,treyclif3,DEF,1652,Tosin Adarabioyo,-0.25,,45
 15,treyclif3,MID,1882,Enzo Fernández,10.5,9.37,90
 15,treyclif3,MID,2421,Kai Havertz,15,10.86,82
 15,treyclif3,MID,2051,Pascal Groß,22,8.42,90
@@ -2472,7 +2473,6 @@ week,manager,slot,player_id,player,pts,proj,min
 15,treyclif3,BN,1838,Alex Scott,3.5,7.17,90
 15,treyclif3,BN,13386,Rayan,2,9.28,82
 15,treyclif3,BN,1654,Alex Iwobi,0.5,8.29,77
-15,treyclif3,BN,1652,Tosin Adarabioyo,-0.25,,45
 15,treyclif3,BN,5354,Mathys Tel,5,,18
 15,treyclif3,BN,13004,Alysson,24,,15
 15,treyclif3,BN,9438,Estêvão,1,,14
@@ -2546,23 +2546,23 @@ week,manager,slot,player_id,player,pts,proj,min
 15,nictrn,BN,2079,Lewis Dunk,0,,0
 15,nictrn,BN,3885,Nico O'Reilly,0,,0
 15,nictrn,BN,5226,Benjamin Sesko,0,,0
-15,BottomCap,GK,1097,Emiliano Martínez,4.75,2.95,90
+15,BottomCap,GK,5108,Antonín Kinsky,1,6.63,90
 15,BottomCap,DEF,3224,James Justin,11.25,4.83,90
 15,BottomCap,DEF,1940,Keane Lewis-Potter,17,5.83,76
 15,BottomCap,DEF,2413,Jurriën Timber,0,,0
 15,BottomCap,MID,1922,Cole Palmer,13,8.53,90
 15,BottomCap,MID,10540,Ethan Ampadu,3.5,4.34,90
 15,BottomCap,MID,1091,Morgan Rogers,14,8.38,90
-15,BottomCap,MID,1786,Alexander Isak,4.5,8.27,80
-15,BottomCap,FWD,3222,Abdul Fatawu Issahaku,14,8.47,90
+15,BottomCap,MID,3222,Abdul Fatawu Issahaku,14,8.47,90
+15,BottomCap,MID,14935,Mohamed Belloumi,9,,22
+15,BottomCap,FWD,1786,Alexander Isak,4.5,8.27,80
+15,BottomCap,FWD,1836,Dominic Solanke,4.5,7.58,90
+15,BottomCap,BN,1097,Emiliano Martínez,4.75,2.95,90
 15,BottomCap,BN,1993,James Tarkowski,11.75,3.84,90
 15,BottomCap,BN,1827,James Hill,11.25,4.84,90
-15,BottomCap,BN,1836,Dominic Solanke,4.5,7.58,90
-15,BottomCap,BN,5108,Antonín Kinsky,1,6.63,90
 15,BottomCap,BN,1705,Rúben Dias,-2.5,4.72,90
 15,BottomCap,BN,10130,Charalampos Kostoulas,13.5,16.52,73
 15,BottomCap,BN,1217,Marcus Rashford,13,,45
-15,BottomCap,BN,14935,Mohamed Belloumi,9,,22
 15,BottomCap,BN,1269,William Osula,0.5,,14
 15,BottomCap,BN,1012,Anthony Elanga,0,,0
 15,BottomCap,BN,1712,Phil Foden,0,,0
@@ -2681,11 +2681,13 @@ week,manager,slot,player_id,player,pts,proj,min
 16,BottomCap,DEF,1827,James Hill,13,8.8,90
 16,BottomCap,DEF,3224,James Justin,9,7.77,62
 16,BottomCap,DEF,1993,James Tarkowski,7.25,6.15,90
-16,BottomCap,DEF,1705,Rúben Dias,8.5,6.68,83
 16,BottomCap,MID,1217,Marcus Rashford,9,10.95,90
-16,BottomCap,MID,10540,Ethan Ampadu,5,4.43,90
+16,BottomCap,MID,1091,Morgan Rogers,11,8.51,90
+16,BottomCap,MID,1922,Cole Palmer,4.5,8.72,28
 16,BottomCap,FWD,1786,Alexander Isak,5.5,8.32,77
 16,BottomCap,FWD,10130,Charalampos Kostoulas,10.5,16.69,80
+16,BottomCap,BN,1705,Rúben Dias,8.5,6.68,83
+16,BottomCap,BN,10540,Ethan Ampadu,5,4.43,90
 16,BottomCap,BN,14935,Mohamed Belloumi,11,11.34,90
 16,BottomCap,BN,5108,Antonín Kinsky,7.75,2.39,90
 16,BottomCap,BN,1836,Dominic Solanke,6.5,7.63,89
@@ -2693,9 +2695,7 @@ week,manager,slot,player_id,player,pts,proj,min
 16,BottomCap,BN,2413,Jurriën Timber,0.25,,15
 16,BottomCap,BN,1012,Anthony Elanga,0,,7
 16,BottomCap,BN,1712,Phil Foden,1,,6
-16,BottomCap,BN,1091,Morgan Rogers,11,8.51,90
 16,BottomCap,BN,1269,William Osula,0,,0
-16,BottomCap,BN,1922,Cole Palmer,4.5,8.72,28
 16,BottomCap,BN,3981,Ismaïla Sarr,0,,0
 16,BottomCap,BN,5207,Noah Okafor,0,,0
 16,BottomCap,BN,10511,Dan Ballard,0,,0
