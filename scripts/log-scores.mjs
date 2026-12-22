@@ -24,11 +24,15 @@
   totals confirm it: with the corrections applied, every club's points for and points against must match
   Sleeper's (player stats sometimes move without the league's scores following). A result is never flipped.
 
+  When the XIs can't settle it (a starter is missing, say), Sleeper's points-against totals do: the opponent whose
+  points against moved shows which week changed. See scripts/lib-corrections.mjs; unclear cases are left alone.
+
     node scripts/log-scores.mjs --dry-run  # also shows any corrections it would make
 */
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { solveCorrections } from "./lib-corrections.mjs";
 
 const LEAGUE_ID = "1390750210698780672";
 const API = "https://api.sleeper.app/v1";
@@ -105,6 +109,25 @@ if (all.length && all.length <= 12) {
   const skipped = all.filter((f) => !pick.includes(f));
   if (skipped.length) console.log(`Not applied (Sleeper's league totals don't reflect them): ${skipped.map((f) => `GW${f.w} ${f.who} ${f.from.toFixed(2)} -> ${f.to.toFixed(2)}`).join(", ")}`);
 } else if (all.length) console.log(`Warning: ${all.length} possible stat corrections; too many to check, none applied.`);
+// If the totals still disagree, find the week each late correction belongs to from points against.
+{
+  const low = (s) => s.toLowerCase();
+  const val = (r, pi) => (fixes.find((f) => f.r === r && f.pi === pi) || {}).to ?? +r[pi];
+  const games = rows.map((r) => ({ week: +r[0], h: low(r[1]), a: low(r[2]), hp: val(r, 3), ap: val(r, 4) }));
+  const support = (who, w, to) => {
+    const g = games.find((m) => m.week === w && (m.h === who || m.a === who)), xi = xiNow(w, who);
+    if (!xi) return 0;
+    return Math.abs(xi.total - to) < 0.005 ? 1 : Math.abs(xi.total - (g.h === who ? g.hp : g.ap)) < 0.005 ? -1 : 0;
+  };
+  const sol = solveCorrections({ games, pf: ppf, pa: ppa, pending: pending && fixW.length ? fixW.map(([, h, a]) => ({ h: low(h), a: low(a) })) : null, support });
+  if (sol.status === "solved") for (const x of sol.fixes) {
+    const r = rows.find((q) => +q[0] === x.week && [low(q[1]), low(q[2])].includes(x.who)), pi = low(r[1]) === x.who ? 3 : 4;
+    const had = fixes.find((f) => f.r === r && f.pi === pi);
+    if (had) had.to = x.to; else fixes.push({ r, w: x.week, who: r[pi - 2], from: +r[pi], to: x.to, pi });
+    console.log(`Dated from points against: GW${x.week} ${r[pi - 2]} ${x.from.toFixed(2)} -> ${x.to.toFixed(2)}`);
+  }
+  else if (sol.status === "unclear") console.log(`Warning: Sleeper's season totals disagree with the logged scores and ${sol.options ? `${sol.options} explanations fit equally well` : "no simple correction explains it"}; scores left alone.`);
+}
 // every recorded player (XI and bench) in a scored week: points and minutes from Sleeper's current stats
 for (const x of lu) {
   const w = +x[0], st = statWeeks[w];

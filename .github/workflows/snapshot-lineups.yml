@@ -36,7 +36,7 @@ jobs:
           if git diff --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "mater-league-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/lineups.csv
+          git add data/lineups.csv data/lineups-provisional.json
           git commit -m "Snapshot lineups from Sleeper"
           git pull --rebase
           git push

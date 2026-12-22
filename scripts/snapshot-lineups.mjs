@@ -12,6 +12,10 @@
   Sleeper moves on to the next week and unlocks every lineup. The GitHub Action runs this every ten
   minutes; outside a gameweek it exits straight away.
 
+  GitHub often starts it hours late, so every run also keeps each club's whole current lineup, including starters
+  who haven't kicked off yet, in data/lineups-provisional.json. If Sleeper moves on before another run, those
+  provisional starters fill the holes. (Changes made after the last run are the one thing that can't be seen.)
+
   New starter rows go into data/lineups.csv; run scripts/build-lineups.mjs afterwards to add points,
   projections and benches (the Action does both). Needs Node 18+.
 */
@@ -26,7 +30,9 @@ const API = "https://api.sleeper.app/v1";
 const FPL = "https://fantasy.premierleague.com/api";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(root, "data", "lineups.csv");
+const PROV = join(root, "data", "lineups-provisional.json");
 const DRY = process.argv.includes("--dry-run");
+export const FROM = 36 * 36e5;   // start keeping provisional lineups this long before the first kickoff
 
 const get = async (url) => { const r = await fetch(url, { headers: { "user-agent": "mater-league-site" } }); if (!r.ok) throw new Error(`${url} → ${r.status}`); return r.json(); };
 const FLEX = { FM_FLEX: ["F", "M"], MD_FLEX: ["M", "D"], FMD_FLEX: ["F", "M", "D"] };
@@ -61,6 +67,20 @@ function lineUp(roster, slotNames, formation, players) {
   return out;
 }
 
+// starter rows for a finished gameweek's holes: only clubs short of 11, only players not recorded already
+export function fillFromProvisional(text, prov) {
+  const have = {}, add = [];
+  for (const l of text.split(/\r?\n/).slice(1)) {
+    const c = l.split(",");
+    if (+c[0] === prov.gw && c[2] !== "BN") (have[c[1].toLowerCase()] ||= new Set()).add(c[3]);
+  }
+  for (const [mgr, xi] of Object.entries(prov.clubs)) {
+    const got = have[mgr.toLowerCase()] || new Set();
+    add.push(...xi.filter(([, pid]) => !got.has(pid)).slice(0, Math.max(0, 11 - got.size)).map(([slot, pid, name]) => [prov.gw, mgr, slot, pid, name].join(",")));
+  }
+  return add;
+}
+
 async function main() {
   const [league, users, rosters, players, events] = await Promise.all([
     get(`${API}/league/${LEAGUE_ID}`), get(`${API}/league/${LEAGUE_ID}/users`), get(`${API}/league/${LEAGUE_ID}/rosters`),
@@ -72,13 +92,35 @@ async function main() {
   const text = await readFile(FILE, "utf8");
   const sport = await get(`${API}/state/${SPORT}`);
 
+  // Sleeper has moved on from the gameweek we were following: fill any holes from the last lineups seen
+  const prov = await readFile(PROV, "utf8").then(JSON.parse).catch(() => ({}));
+  if (prov.gw && prov.clubs && !prov.done && +sport.week > prov.gw) {
+    const add = fillFromProvisional(text, prov);
+    for (const l of add) console.log(`GW${prov.gw} from the last lineup seen (unchanged since ${prov.seen}): ${l}`);
+    if (!DRY) {
+      if (add.length) await writeFile(FILE, text.replace(/\s*$/, "\n") + add.join("\n") + "\n");
+      await writeFile(PROV, JSON.stringify({ ...prov, done: true, filled: add }) + "\n");
+    }
+    console.log(`GW${prov.gw} closed: ${add.length} starter(s) filled in.`);
+    return;
+  }
+
   // the gameweek being played: its first match has kicked off, and Sleeper hasn't moved on yet
   const now = Date.now();
   const gw = +sport.week;
   const fixtures = gw ? await get(`${FPL}/fixtures/?event=${gw}`) : [];
   const kicks = fixtures.map((f) => Date.parse(f.kickoff_time)).filter(Number.isFinite);
   const first = Math.min(...kicks), last = Math.max(...kicks);
-  if (!DRY && (!kicks.length || now < first)) { console.log(`GW${gw} hasn't kicked off yet; nothing to record.`); return; }
+  if (!DRY && (!kicks.length || now < first - FROM)) { console.log(`GW${gw} hasn't kicked off yet; nothing to record.`); return; }
+  const clubs = {};
+  for (const r of rosters) {
+    const shapes = parseFormations(r.metadata && r.metadata.formation);
+    const formation = ([...shapes].reverse().find((x) => x.wk <= gw) || shapes[0] || { f: "3-4-3" }).f;
+    clubs[manager[r.owner_id]] = lineUp(r, slotNames, formation, players).map((x) => [SLOT[x.line], x.pid, nameOf(x.pid)]);
+  }
+  // only when a lineup changed, so the bot doesn't commit a new time every run
+  if (!DRY && (prov.gw !== gw || JSON.stringify(prov.clubs) !== JSON.stringify(clubs))) await writeFile(PROV, JSON.stringify({ gw, seen: new Date(now).toISOString(), clubs }) + "\n");
+  if (!DRY && now < first) { console.log(`GW${gw} hasn't kicked off yet; provisional lineups kept.`); return; }
 
   // each club's kickoff this gameweek (FPL and Sleeper share club codes); a player locks at his club's kickoff
   const teams = await get(`${FPL}/bootstrap-static/`).then((b) => Object.fromEntries(b.teams.map((t) => [t.id, t.short_name])));
@@ -116,4 +158,4 @@ async function main() {
   console.log(`Added ${rows.length} starter rows for GW${gw}. Next: node scripts/build-lineups.mjs`);
 }
 
-main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
