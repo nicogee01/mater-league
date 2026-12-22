@@ -283,6 +283,32 @@ window.MATER_ARTICLES = [
       "Up the Guppys were not beaten for want of effort. John McGinn set one up, kept a clean sheet and made five key passes for 22.5, Ronald Araujo kept a clean sheet for 20.75, Pedro Neto set up two for 19.5 and Erling Haaland scored for 17. Elsewhere it thinned out. David Raya made 3.25 in goal, Gabriel Magalhães 2.5, Noni Madueke 0.5 in 72 minutes against a projection of 9.7, and Dominic Calvert-Lewin 5. Ian Maatsen's clean sheet was worth 13.75 on the bench, and their best possible lineup, 136, would have won it.",
       "Up the Guppys are 6–9 after a second straight defeat. Pep's have been told for weeks that their record flatters them. Twelve wins from fifteen says otherwise."
     ]
+  },
+  {
+    "week": 16,
+    "home": "GlenM22",
+    "away": "treyclif3",
+    "by": "okafor",
+    "headline": "A Red Card, 67.5 on the Bench, and the League Leaders Start to Look Like Their Numbers",
+    "body": [
+      "Some of us have been saying it for weeks. Pep's Retirement Fund lost 125.25–118.00 to Barry and 'Em, a side with a losing record, and the 12–4 at the top of the table looks a little more like what the numbers underneath it have said all season. Pep's are third in the league for points scored, 71.5 behind Wonkeeland's Finest. Four of their wins, the most in the league, came while scoring below that week's median. Played against every club every week, they would be 65–47; Wonkeeland's Finest would be 72–40.",
+      "This defeat was not bad luck. It was management. Caoimhín Kelleher was sent off after 31 minutes and finished on −3.75. Up front, Mathys Tel (4) and Rodrigo Muniz (2.5) made 6.5 against a combined projection of 17.36. Meanwhile the bench held Alysson, who scored twice and kept a clean sheet for 22.5, Jan Paul van Hecke on 18.5, Lewis Hall on 17.25 and Enzo Fernández on 14.5. Their best possible lineup was 185.5. They scored 118 and left 67.5 behind. Hall in for Jarrad Branthwaite, defender for defender, wins it on its own. Bruno Fernandes scored twice for 35 and Pascal Groß scored and kept a clean sheet for 21, and it still wasn't enough.",
+      "Barry and 'Em took what they were given. Harvey Barnes scored twice and set up another for 41, man of the match by a distance. Darío Osorio scored twice in 45 minutes for 24, Piero Hincapié scored for 14.5 and Nico Elvedi kept a clean sheet for 11.25.",
+      "Pep's are still top, two wins clear, because Wonkeeland's Finest lost as well. Enjoy the cushion. A side that ranks third for points scored cannot live on other people's bad weeks forever."
+    ]
+  },
+  {
+    "week": 16,
+    "home": "officialmaje",
+    "away": "austinclifton",
+    "by": "vera",
+    "headline": "Calvert-Lewin Misses a Penalty and Wins It Anyway: Up the Guppys Finally Beat Wonkeeland's Finest",
+    "body": [
+      "Some victories taste sweeter because of what came before them. Up the Guppys had lost both meetings with Wonkeeland's Finest this season, 106–98.25 and 116–91. This time they won 120–117. It ends a run of two defeats, and it leaves Wonkeeland's Finest beaten twice in a row and still two wins behind the leaders.",
+      "Dominic Calvert-Lewin missed a penalty and scored twice anyway, with a clean sheet, for 29: man of the match on a day he could have had even more. Erling Haaland scored twice for 28, Ferdi Kadıoğlu kept a clean sheet with four key passes for 19.25, and Ben White, back in the side, set up two for 18. Noni Madueke managed 5.5 against a projection of 9.65, and Ronald Araujo (2.75) and Jérémy Jacquet (3.5) gave little at the back, but on this day the forwards carried everyone.",
+      "Wonkeeland's Finest had a hero of their own. Trai Hume set up two with four key passes for 27.5. But Djordje Petrovic made 2 in goal while Bart Verbruggen kept a clean sheet with four saves for 16 on the bench, and that one change would have won it. Jaidon Anthony made 5 against a projection of 9.98 and Declan Rice 6, and their best possible lineup, 141, would have won by 21.",
+      "Up the Guppys are 7–9. Football rewards those who wait for it."
+    ]
   }
 ];
 
