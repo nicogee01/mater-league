@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lineup Planner · The Mater League</title>
+  <meta name="description" content="Every squad laid out by kick-off time, so you can plan a full XI before players lock." />
+  <meta name="theme-color" content="#1b0020" />
+  <script>try{if(localStorage.getItem("mater-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="Mater League" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=295" />
+</head>
+<body data-page="planner">
+  <main id="main">
+    <header class="page-hero">
+      <div class="page-hero__inner">
+        <p class="eyebrow">Plan your XI</p>
+        <h1>Lineup Planner</h1>
+        <p class="page-hero__lede">Your squad laid out by kick-off time. Sleeper locks each player when his club kicks off, and once he has played you can't bench him or drop him. Plan ahead so you're never stuck without a full XI on the last day.</p>
+      </div>
+    </header>
+
+    <section class="section section--page" aria-label="Lineup planner">
+      <div id="planRoot"><div class="skeleton" style="height:420px"></div></div>
+    </section>
+  </main>
+
+  <script src="js/layout.js?v=295"></script>
+  <script src="data/league.js?v=295"></script>
+  <script src="data/articles.js?v=295"></script>
+  <script src="js/motion.js?v=295"></script>
+  <script src="js/app.js?v=295"></script>
+</body>
+</html>

@@ -5121,6 +5121,171 @@
     if (target) target.insertAdjacentHTML("afterbegin", box);
   }
 
+  // ---------- LINEUP PLANNER (planner.html) ----------
+  // A club's squad grouped by kick-off time for one gameweek. Sleeper locks a player at his club's kick-off,
+  // and a player who has played can't be benched or dropped, so the planner shows what's still movable when,
+  // checks a planned XI is legal, and warns when nobody droppable is left for the last day.
+  const plan = { ready: false, club: null, week: null, weeks: [], ko: {}, live: {}, picks: {} };
+  const PLAN_KEY = "mater-plan";
+  const PLAN_SLOT_NAME = { F: "forward", M: "midfielder", D: "defender", GK: "goalkeeper", FM_FLEX: "forward or midfielder", MD_FLEX: "midfielder or defender", FMD_FLEX: "outfield player" };
+  const planSlots = () => ((state.league && state.league.roster_positions) || []).filter((s) => s !== "BN" && s !== "IR");
+  const planAllowed = (slot) => FLEX[slot] || [slot];
+  // fit a set of players into the XI slots (augmenting paths); returns the slot each player takes, and empty slots
+  function planFit(pids) {
+    const slots = planSlots(), owner = slots.map(() => null);
+    const elig = (pid) => { const p = state.players[pid] || {}; return p.ps && p.ps.length ? p.ps : [p.p]; };
+    const tryPlace = (pid, seen) => {
+      for (let i = 0; i < slots.length; i++) {
+        if (seen.has(i) || !planAllowed(slots[i]).some((x) => elig(pid).includes(x))) continue;
+        seen.add(i);
+        if (owner[i] === null || tryPlace(owner[i], seen)) { owner[i] = pid; return true; }
+      }
+      return false;
+    };
+    // place goalkeepers and single-position players first so flex slots stay free for the dual-position ones
+    const order = [...pids].sort((a, b) => elig(a).length - elig(b).length);
+    const unplaced = order.filter((pid) => !tryPlace(pid, new Set()));
+    const lines = { D: 0, M: 0, F: 0 };
+    owner.forEach((pid, i) => {
+      if (pid === null || slots[i] === "GK") return;
+      const ok = planAllowed(slots[i]), own = elig(pid).find((x) => ok.includes(x));
+      if (lines[own] !== undefined) lines[own]++;
+    });
+    return { empty: slots.filter((_, i) => owner[i] === null), unplaced, formation: `${lines.D}-${lines.M}-${lines.F}` };
+  }
+  async function initPlanner() {
+    const root = $("#planRoot");
+    if (!root || plan.ready || !Object.keys(state.players || {}).length) return;
+    plan.ready = true;
+    const [ko] = await Promise.all([
+      fetch("data/kickoffs.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      state.model ? null : fetch("data/model.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((m) => { if (m) state.model = m; }).catch(() => {}),
+    ]);
+    if (!ko || !ko.gw) { root.innerHTML = `<p class="pending-note">Couldn't load the kick-off times. Try refreshing.</p>`; return; }
+    const now = Date.now();
+    plan.ko = Object.fromEntries(Object.entries(ko.gw).map(([w, fs]) => [+w, fs.map(([h, a, k]) => ({ h, a, k: Date.parse(k) }))]));
+    // this gameweek (until its last match has had time to finish) and the next two
+    plan.weeks = Object.keys(plan.ko).map(Number).sort((a, b) => a - b).filter((w) => Math.max(...plan.ko[w].map((f) => f.k)) + 2.5 * 36e5 > now).slice(0, 3);
+    if (!plan.weeks.length) { root.innerHTML = `<p class="pending-note">The season's over: no gameweeks left to plan.</p>`; return; }
+    plan.week = plan.weeks[0];
+    try { plan.picks = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}") || {}; } catch (_) { plan.picks = {}; }
+    const saved = +localStorage.getItem(`${PLAN_KEY}-club`);
+    const hash = +((location.hash.match(/^#plan-(\d+)$/) || [])[1]);
+    plan.club = state.byRoster[hash] ? hash : state.byRoster[saved] ? saved : state.teams[0].rosterId;
+    // live minutes for a gameweek that has started: a player who has played can't be benched or dropped
+    const season = state.league.season;
+    await Promise.all(plan.weeks.filter((w) => plan.ko[w].some((f) => f.k <= now)).map(async (w) => { plan.live[w] = await get(`/stats/${SPORT}/regular/${season}/${w}`).catch(() => ({})); }));
+    root.addEventListener("click", (e) => {
+      const c = e.target.closest("[data-planclub]");
+      if (c) { plan.club = +c.dataset.planclub; try { localStorage.setItem(`${PLAN_KEY}-club`, plan.club); } catch (_) {} history.replaceState(null, "", `#plan-${plan.club}`); renderPlanner(); return; }
+      const w = e.target.closest("[data-planweek]");
+      if (w) { plan.week = +w.dataset.planweek; renderPlanner(); return; }
+      if (e.target.closest("[data-planreset]")) { delete plan.picks[`${plan.club}|${plan.week}`]; planSave(); renderPlanner(); return; }
+      const p = e.target.closest("[data-planpid]");
+      if (p && !p.disabled) {
+        const key = `${plan.club}|${plan.week}`, set = new Set(planXI());
+        set.has(p.dataset.planpid) ? set.delete(p.dataset.planpid) : set.add(p.dataset.planpid);
+        plan.picks[key] = [...set]; planSave(); renderPlanner();
+      }
+    });
+    renderPlanner();
+  }
+  const planSave = () => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan.picks)); } catch (_) {} };
+  // the squad for the chosen club and week, each player with his match, lock state and projection
+  function planRows() {
+    const t = state.byRoster[plan.club], w = plan.week, now = Date.now(), m = state.model, live = plan.live[w] || {};
+    const fx = {};
+    for (const f of plan.ko[w] || []) { (fx[f.h] ||= []).push({ opp: f.a, home: true, k: f.k }); (fx[f.a] ||= []).push({ opp: f.h, home: false, k: f.k }); }
+    const proj = (pid) => { const x = m && m.players && m.players[pid], i = m ? w - m.nextGw : -1; return x && x.w && i >= 0 && i < x.w.length ? x.w[i] : null; };
+    return t.players.filter((pid) => !t.reserve.includes(pid)).map((pid) => {
+      const p = state.players[pid] || { n: `Player ${pid}`, ps: [], p: "", c: "", i: "" }, games = (fx[p.c] || []).sort((a, b) => a.k - b.k);
+      const k = games.length ? games[0].k : null, l = live[pid];
+      return { pid, p, games, k, locked: k !== null && now >= k, played: !!(l && l.min), pts: l && l.min ? scorePts(l) : null, proj: proj(pid), sleeperXI: t.starters.includes(pid) };
+    });
+  }
+  // the planned XI: a locked player stays where Sleeper has him; everyone else follows the manager's picks
+  function planXI(rows = planRows()) {
+    const mine = plan.picks[`${plan.club}|${plan.week}`];
+    return rows.filter((r) => (r.locked || !mine ? r.sleeperXI : mine.includes(r.pid))).map((r) => r.pid);
+  }
+  function renderPlanner() {
+    const root = $("#planRoot"), t = state.byRoster[plan.club];
+    if (!root || !t) return;
+    const rows = planRows(), xi = new Set(planXI(rows)), byPid = Object.fromEntries(rows.map((r) => [r.pid, r]));
+    const fit = planFit([...xi]), w = plan.week, fixtures = plan.ko[w] || [];
+    const dayFmt = (k) => new Date(k).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const timeFmt = (k) => new Date(k).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const dayKey = (k) => new Date(k).toDateString();
+    const posTag = (p) => (p.ps && p.ps.length ? p.ps : [p.p]).map((x) => ({ GK: "GK", D: "DEF", M: "MID", F: "FWD" }[x] || x)).join("/");
+    const short = (r) => r.p.l || r.p.n;
+    const projXI = [...xi].reduce((s, pid) => s + ((byPid[pid] && byPid[pid].proj) || 0), 0);
+    const clubs = `<div class="plan-clubs" role="radiogroup" aria-label="Club">${state.teams.map((x) => `<button type="button" role="radio" aria-checked="${x.rosterId === plan.club}" class="plan-club${x.rosterId === plan.club ? " is-on" : ""}" data-planclub="${x.rosterId}">${crest(x, "sm")}<span>${esc(x.name)}</span></button>`).join("")}</div>`;
+    const weeks = `<div class="filters plan-weeks" role="group" aria-label="Gameweek">${plan.weeks.map((x, i) => `<button type="button" class="chip${x === w ? " is-active" : ""}" data-planweek="${x}" aria-pressed="${x === w}">GW${x}${i === 0 ? (plan.ko[x].some((f) => f.k <= Date.now()) ? " · Live" : " · Next") : ""}</button>`).join("")}</div>`;
+
+    // ---- checks ----
+    const checks = [];   // [level, html]  level: ok | warn | bad
+    const xiRows = [...xi].map((pid) => byPid[pid]).filter(Boolean);
+    if (xi.size === 11 && !fit.empty.length) checks.push(["ok", `Your planned XI is full and legal: <b>${fit.formation}</b>.`]);
+    else {
+      const need = fit.empty.map((s) => PLAN_SLOT_NAME[s] || s);
+      checks.push(["bad", xi.size > 11 ? `You've picked <b>${xi.size}</b> players. Take ${xi.size - 11} out.` : `Your planned XI has <b>${xi.size} of 11</b>${need.length ? `: still needs a ${need.join(", a ")}` : ""}.`]);
+      if (fit.unplaced.length && xi.size <= 11) checks.push(["bad", `No legal slot left for ${fit.unplaced.map((pid) => `<b>${esc(short(byPid[pid]))}</b>`).join(", ")}: you have too many at that position.`]);
+    }
+    const blank = xiRows.filter((r) => !r.games.length);
+    if (blank.length) checks.push(["bad", `${blank.map((r) => `<b>${esc(short(r))}</b>`).join(", ")} ${blank.length > 1 ? "have" : "has"} no match this gameweek.`]);
+    const out = xiRows.filter((r) => /^(Out|Sus|IR)/i.test(r.p.i || "") && !r.played);
+    if (out.length) checks.push(["bad", `${out.map((r) => `<b>${esc(short(r))}</b> (${esc(r.p.i)})`).join(", ")} ${out.length > 1 ? "are" : "is"} in your XI.`]);
+    const doubt = xiRows.filter((r) => /^(GTD|Doubt|Questionable)/i.test(r.p.i || "") && !r.locked);
+    // cover: a bench player who kicks off at the same time or later and could take his place legally
+    const bench = rows.filter((r) => !xi.has(r.pid) && !r.locked && r.games.length && !/^(Out|Sus|IR)/i.test(r.p.i || ""));
+    const coverFor = (s) => bench.filter((b) => b.k >= s.k && planFit([...xi].filter((x) => x !== s.pid).concat(b.pid)).empty.length <= fit.empty.length);
+    if (doubt.length) checks.push(["warn", doubt.map((r) => { const c = coverFor(r); return `<b>${esc(short(r))}</b> is doubtful (${esc(r.p.i)}). ${c.length ? `If he's ruled out at team news, ${c.slice(0, 2).map((b) => `<b>${esc(short(b))}</b>`).join(" or ")} can still come in.` : `<b>Nobody on your bench who plays at the same time or later can replace him.</b>`}`; }).join("<br>")]);
+    const noCover = xiRows.filter((r) => r.games.length && !r.locked && !doubt.includes(r) && !coverFor(r).length);
+    if (noCover.length) checks.push(["warn", `No late cover for ${noCover.map((r) => `<b>${esc(short(r))}</b> (${dayFmt(r.k)} ${timeFmt(r.k)})`).join(", ")}. ${noCover.length > 1 ? "If one of them is" : "If he's"} ruled out at team news, nobody on your bench who plays at the same time or later can take his place.`]);
+    // the last-day squeeze: who could still be dropped for a free agent on the gameweek's final day
+    if (fixtures.length) {
+      const lastK = Math.max(...fixtures.map((f) => f.k)), lastDay = dayKey(lastK), dayName = new Date(lastK).toLocaleDateString(undefined, { weekday: "long" });
+      const spares = rows.filter((r) => !xi.has(r.pid) && (!r.games.length || dayKey(r.k) === lastDay) && !r.played).sort((a, b) => (a.proj || 0) - (b.proj || 0));
+      if (Date.now() > lastK) {}
+      else if (!spares.length) checks.push(["bad", `<b>No spare on ${dayName}.</b> Every bench player will have played before ${dayName}'s matches. If a starter is ruled out late, you can't drop anyone to make room for a free agent. Keep a fringe player whose club plays on ${dayName} (or not at all) on your bench.`]);
+      else {
+        const s = spares[0], good = (s.proj || 0) >= 6;
+        checks.push([good ? "warn" : "ok", `On ${dayName} you can still drop ${spares.slice(0, 3).map((r) => `<b>${esc(short(r))}</b>${r.proj != null ? ` (${num(r.proj)})` : ""}`).join(", ")} to pick someone up.${good ? ` That's ${spares.length > 1 ? "your weakest late spare, and he's" : "your only late spare, and he's"} a useful player: consider swapping an early-kickoff bench player for a free agent who plays on ${dayName}.` : ""}`]);
+      }
+    }
+    const icon = { ok: "✓", warn: "!", bad: "✕" };
+    const summary = `<div class="plan-sum">
+      <div class="plan-sum__head">${crest(t, "md")}<div><h2>${esc(t.name)} · Gameweek ${w}</h2><p><b>${xi.size}</b>/11 planned${xi.size === 11 && !fit.empty.length ? ` · ${fit.formation}` : ""}${projXI ? ` · projected <b>${num(projXI)}</b>` : ""}</p></div>
+      ${plan.picks[`${plan.club}|${w}`] ? `<button type="button" class="chip" data-planreset>Reset to Sleeper lineup</button>` : ""}</div>
+      <ul class="plan-checks">${checks.map(([lv, h]) => `<li class="is-${lv}"><span aria-hidden="true">${icon[lv]}</span><p>${h}</p></li>`).join("")}</ul>
+      <p class="chart-note">Tap a player to move him in or out of your planned XI. It starts as your current Sleeper lineup and is saved on this device only: make the changes on Sleeper too. Times are in your time zone.</p>
+    </div>`;
+
+    // ---- timeline: one column per kick-off ----
+    const groups = {};
+    for (const r of rows) (groups[r.k ?? "none"] ||= []).push(r);
+    const order = { GK: 0, D: 1, M: 2, F: 3 };
+    const chip = (r) => {
+      const inXI = xi.has(r.pid), g = r.games[0], tag = r.p.i ? `<em class="plan-p__inj">${esc(r.p.i)}</em>` : "";
+      const opp = r.games.map((x) => `${x.home ? "v" : "@"} ${esc(x.opp)}`).join(", ");
+      const right = r.played ? `<i>${num(r.pts)} pts</i>` : r.proj != null ? `<i>${num(r.proj)}</i>` : "";
+      const lockMsg = r.locked ? (r.played ? "Played: can't be benched or dropped" : "Locked: his match has kicked off") : inXI ? "In your planned XI: tap to bench him" : "On the bench: tap to start him";
+      return `<button type="button" class="plan-p${inXI ? " is-xi" : ""}${r.locked ? " is-locked" : ""}" data-planpid="${esc(r.pid)}" aria-pressed="${inXI}" ${r.locked ? "disabled" : ""} title="${esc(lockMsg)}">
+        <span class="plan-p__pos">${posTag(r.p)}</span><span class="plan-p__nm"><b>${esc(r.p.n)}</b><small>${g ? opp : "No match"}${tag}</small></span>${right}${r.locked ? `<span class="plan-p__lock" aria-label="Locked">🔒</span>` : ""}</button>`;
+    };
+    const cols = Object.keys(groups).sort((a, b) => (a === "none") - (b === "none") || a - b).map((k) => {
+      const rs = groups[k].sort((a, b) => xi.has(b.pid) - xi.has(a.pid) || (order[a.p.p] ?? 9) - (order[b.p.p] ?? 9) || (b.proj || 0) - (a.proj || 0));
+      const kk = +k, started = k !== "none" && Date.now() >= kk;
+      const games = k === "none" ? "" : fixtures.filter((f) => f.k === kk).map((f) => `${f.h} v ${f.a}`).join(" · ");
+      const nXI = rs.filter((r) => xi.has(r.pid)).length;
+      return `<section class="plan-col${started ? " is-started" : ""}">
+        <header class="plan-col__head"><b>${k === "none" ? "No match" : `${dayFmt(kk)} · ${timeFmt(kk)}`}</b><small>${k === "none" ? "These players don't play this gameweek" : esc(games)}</small><span>${nXI} in XI · ${rs.length - nXI} on bench${started ? " · kicked off" : ""}</span></header>
+        <div class="plan-col__list">${rs.map(chip).join("")}</div></section>`;
+    }).join("");
+    const ir = t.reserve.length ? `<p class="chart-note">Injured reserve (not counted): ${t.reserve.map((pid) => esc((state.players[pid] || {}).n || pid)).join(", ")}.</p>` : "";
+    root.innerHTML = `${clubs}${weeks}${summary}<div class="plan-time">${cols}</div>${ir}`;
+  }
+
   async function boot() {
     try {
       const [league, users, rosters, sportState, matchRows, cupRows, emblems, lineupRows, fixtureRows] = await Promise.all([
@@ -5198,6 +5363,7 @@
       initDraft();
       initTrade();
       initOpponents();
+      initPlanner();
       if ($("#derbies")) loadPhotos($$("#derbies [data-photo]").map((e) => e.dataset.photo), $("#derbies"));
       renderMarket();
       renderHomeSnap();

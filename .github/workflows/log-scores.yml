@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Refresh kickoff times (Lineup Planner)
+        run: node scripts/fetch-kickoffs.mjs
+        continue-on-error: true
       - name: Log a newly scored gameweek
         run: node scripts/log-scores.mjs
       - name: Balance home/away and check against Sleeper
@@ -35,7 +38,7 @@ jobs:
           if git diff --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "mater-league-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/matchups.csv data/fixtures.csv data/lineups.csv
-          git commit -m "Log gameweek scores from Sleeper (and any stat corrections)"
+          git add data/matchups.csv data/fixtures.csv data/lineups.csv data/kickoffs.json
+          git commit -m "Log gameweek scores from Sleeper (and any stat corrections or kickoff changes)"
           git pull --rebase
           git push

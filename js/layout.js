@@ -11,6 +11,7 @@
     { id: "gazette", href: "gazette.html", label: "Gazette", long: "The Gazette", group: "This week" },
     { id: "awards", href: "awards.html", label: "Awards", long: "Weekly Awards", group: "This week" },
     { id: "power", href: "power.html", label: "Power Rankings", group: "This week" },
+    { id: "planner", href: "planner.html", label: "Lineup planner", long: "Lineup Planner", group: "This week" },
     { id: "players", href: "players.html", label: "Player stats", group: "Stats" },
     { id: "opponents", href: "opponents.html", label: "Points allowed", long: "Points Allowed", group: "Stats" },
     { id: "analytics", href: "analytics.html", label: "Analytics", group: "Stats" },
