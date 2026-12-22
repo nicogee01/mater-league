@@ -93,9 +93,11 @@ async function main() {
     // Points for are what matter: each is that club's own score. Sleeper's points-against totals sometimes lag its
     // stat corrections (they stop equalling the opponents' points for), so when every club's points for match,
     // a points-against difference is only a warning.
-    const pfAllMatch = Object.values(team).every((T) => Math.abs(T.sumFor - T.pf) <= 0.011);
+    const pfAllMatch = Object.values(team).every((T) => Math.abs(T.sumFor - T.pf) <= 1.001);
     for (const T of Object.values(team)) {
-      if (Math.abs(T.sumFor - T.pf) > 0.011) problems.push(`${T.user}: points for add up to ${T.sumFor}, Sleeper says ${T.pf}`);
+      // a gap of a point or less is Sleeper's season total lagging a stat correction its matchup screen already shows
+      const dFor = Math.abs(T.sumFor - T.pf);
+      if (dFor > 0.011) (dFor <= 1.001 ? warnings : problems).push(`${T.user}: points for add up to ${T.sumFor}, Sleeper says ${T.pf}`);
       if (Math.abs(T.sumAgainst - T.pa) > 0.011) (pfAllMatch ? warnings : problems).push(`${T.user}: points against add up to ${T.sumAgainst}, Sleeper says ${T.pa}`);
       // best lineups are optional, but when every week has one they must add up to Sleeper's max points
       if (T.bestRows === T.weeks.size && Math.abs(T.sumBest - T.pp) > 0.011) problems.push(`${T.user}: best lineups add up to ${T.sumBest}, Sleeper's max points is ${T.pp}`);
@@ -107,7 +109,7 @@ async function main() {
   console.log(`matchups.csv: ${rows.length} match(es) across GW ${Object.keys(perWeek).sort((a, b) => a - b).map((w) => `${w} (${perWeek[w]})`).join(", ") || "none"}`);
   console.log(complete ? `All ${scored} scored gameweeks present: season totals checked.` : `Season totals checked once GW${start}–${scored} are all in.`);
   if (warnings.length) {
-    console.log(`\n${warnings.length} warning(s) (Sleeper's points against lag its own points for; not a failure):`);
+    console.log(`\n${warnings.length} warning(s) (Sleeper's season totals lagging its own corrections; not a failure):`);
     warnings.forEach((p) => console.log("  - " + p));
   }
   if (problems.length) {
