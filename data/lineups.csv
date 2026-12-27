@@ -2786,11 +2786,11 @@ week,manager,slot,player_id,player,pts,proj,min
 17,nicog01,BN,2410,Bukayo Saka,0,,0
 17,nicog01,BN,7733,Hugo Ekitiké,0,,0
 17,nicog01,BN,14900,Jack Rudoni,0,,0
-17,officialmaje,GK,2399,David Raya,0,6.67,39
+17,officialmaje,GK,2399,David Raya,-2,6.67,90
 17,officialmaje,DEF,4130,Ferdi Kadıoğlu,11.25,5.08,90
 17,officialmaje,DEF,8744,Jérémy Jacquet,3.5,5.36,90
-17,officialmaje,DEF,2408,Gabriel Magalhães,1,6.87,39
-17,officialmaje,DEF,2417,Ben White,5.5,5.72,39
+17,officialmaje,DEF,2408,Gabriel Magalhães,2.25,6.87,90
+17,officialmaje,DEF,2417,Ben White,6.75,5.72,56
 17,officialmaje,MID,1114,John McGinn,2.5,7.82,89
 17,officialmaje,MID,1863,Alexis Mac Allister,16,6.66,90
 17,officialmaje,MID,4166,Chema Andrés,2,7.1,81
@@ -2804,19 +2804,19 @@ week,manager,slot,player_id,player,pts,proj,min
 17,officialmaje,BN,14909,Brandon Thomas-Asante,8,,33
 17,officialmaje,BN,1710,Oscar Bobb,0,,0
 17,officialmaje,BN,1878,Andy Robertson,0,,0
-17,officialmaje,BN,1923,Noni Madueke,0,,0
+17,officialmaje,BN,1923,Noni Madueke,4,,33
 17,officialmaje,BN,2674,Ronald Araujo,0,,0
-17,officialmaje,BN,4901,Viktor Gyökeres,0,,0
+17,officialmaje,BN,4901,Viktor Gyökeres,0,,4
 17,officialmaje,BN,10495,Enzo Le Fée,0,,0
 17,nictrn,GK,1031,James Trafford,7.5,3.98,90
 17,nictrn,DEF,4361,Olivier Boscagli,21.25,5.7,63
 17,nictrn,DEF,1927,Josh Acheampong,1.5,5.13,90
-17,nictrn,DEF,3950,Riccardo Calafiori,2,7.09,39
+17,nictrn,DEF,3950,Riccardo Calafiori,0,7.09,56
 17,nictrn,MID,1500,James Maddison,18,8.29,74
-17,nictrn,MID,3041,Yéremy Pino,1,8.11,39
-17,nictrn,MID,2415,Martin Ødegaard,1,9.88,39
+17,nictrn,MID,3041,Yéremy Pino,1.5,8.11,89
+17,nictrn,MID,2415,Martin Ødegaard,11.5,9.88,90
 17,nictrn,MID,1118,Youri Tielemans,13,7.96,88
-17,nictrn,MID,4269,Christos Tzolis,2.5,9.42,39
+17,nictrn,MID,4269,Christos Tzolis,4.5,9.42,70
 17,nictrn,FWD,1823,Antoine Semenyo,6.5,9.46,63
 17,nictrn,FWD,2074,João Pedro,34,8.44,66
 17,nictrn,BN,6910,Abdukodir Khusanov,2.75,4.19,90
@@ -2830,13 +2830,13 @@ week,manager,slot,player_id,player,pts,proj,min
 17,nictrn,BN,1919,Reece James,0,,0
 17,nictrn,BN,2079,Lewis Dunk,0,,0
 17,nictrn,BN,5226,Benjamin Sesko,0,,0
-17,BottomCap,GK,1097,Emiliano Martínez,8.25,5.74,90
+17,BottomCap,GK,1097,Emiliano Martínez,8,5.74,90
 17,BottomCap,DEF,3224,James Justin,2.25,5.02,90
 17,BottomCap,DEF,1993,James Tarkowski,2.5,7.65,90
 17,BottomCap,DEF,1940,Keane Lewis-Potter,9,6.26,72
 17,BottomCap,DEF,1827,James Hill,9,5.51,90
 17,BottomCap,MID,10130,Charalampos Kostoulas,18,16.85,71
-17,BottomCap,MID,1922,Cole Palmer,12.5,7.5,89
+17,BottomCap,MID,1922,Cole Palmer,13.5,7.5,89
 17,BottomCap,MID,1091,Morgan Rogers,11,7.44,90
 17,BottomCap,MID,1217,Marcus Rashford,17.5,10.48,88
 17,BottomCap,FWD,1786,Alexander Isak,9,8.32,90
@@ -2850,7 +2850,7 @@ week,manager,slot,player_id,player,pts,proj,min
 17,BottomCap,BN,10511,Dan Ballard,1,,8
 17,BottomCap,BN,1712,Phil Foden,0,,0
 17,BottomCap,BN,1989,James Garner,0,,0
-17,BottomCap,BN,2413,Jurriën Timber,0,,0
+17,BottomCap,BN,2413,Jurriën Timber,1.25,,34
 17,BottomCap,BN,3981,Ismaïla Sarr,0,,0
 17,BottomCap,BN,10540,Ethan Ampadu,0,,0
 17,KingAbes,GK,12055,Konstantinos Tzolakis,10.5,2.39,90
@@ -2882,7 +2882,7 @@ week,manager,slot,player_id,player,pts,proj,min
 17,austinclifton,DEF,1494,Pedro Porro,16,6.92,89
 17,austinclifton,MID,1816,Justin Kluivert,8,8.08,62
 17,austinclifton,MID,1830,Marcus Tavernier,7,9.18,90
-17,austinclifton,MID,2403,Declan Rice,6,10.15,39
+17,austinclifton,MID,2403,Declan Rice,6,10.15,90
 17,austinclifton,MID,1011,Morgan Gibbs-White,11.5,7.41,90
 17,austinclifton,FWD,10118,Junior Kroupi,2,8.03,63
 17,austinclifton,FWD,3653,Jaidon Anthony,7,10.07,89
@@ -2913,7 +2913,7 @@ week,manager,slot,player_id,player,pts,proj,min
 17,treyclif3,BN,6611,Víctor Muñoz,6,8.13,88
 17,treyclif3,BN,1838,Alex Scott,3.5,6.78,81
 17,treyclif3,BN,2164,Daniel Muñoz,6.5,5.27,45
-17,treyclif3,BN,2421,Kai Havertz,0,10.91,39
+17,treyclif3,BN,2421,Kai Havertz,16.5,10.91,86
 17,treyclif3,BN,5354,Mathys Tel,2,,16
 17,treyclif3,BN,1873,Caoimhín Kelleher,0,,0
 17,treyclif3,BN,2068,Evan Ferguson,0,,0
@@ -2922,13 +2922,13 @@ week,manager,slot,player_id,player,pts,proj,min
 17,treyclif3,BN,13004,Alysson,0,,0
 17,GlenM22,GK,1005,Matz Sels,2.25,2.76,90
 17,GlenM22,DEF,6960,Michael Kayode,14.75,5.96,90
-17,GlenM22,DEF,2402,William Saliba,2,5.73,39
+17,GlenM22,DEF,2402,William Saliba,6.5,5.73,90
 17,GlenM22,DEF,9108,Jair Cunha,0.5,2.44,66
 17,GlenM22,MID,3213,Kiernan Dewsbury-Hall,14,8.44,90
 17,GlenM22,MID,1766,Harvey Barnes,11,6.54,85
 17,GlenM22,MID,6197,Dan Ndoye,6,5.75,65
-17,GlenM22,MID,4671,Darío Osorio,2,8.34,39
-17,GlenM22,MID,11050,Max Dowman,4,13.67,39
+17,GlenM22,MID,4671,Darío Osorio,4,8.34,87
+17,GlenM22,MID,11050,Max Dowman,1.5,13.67,57
 17,GlenM22,FWD,9633,Ilyas Ansah,1,5.17,72
 17,GlenM22,FWD,4077,Thierno Barry,3,6.6,90
 17,GlenM22,BN,2008,Vitalii Mykolenko,5.5,4.91,90
