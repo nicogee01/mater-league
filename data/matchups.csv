@@ -40,7 +40,7 @@ week,home,away,home_pts,away_pts,home_best,away_best
 10,nicog01,KingAbes,91.25,119.25,108.00,169.75
 10,nictrn,GlenM22,127.25,162.00,140.00,164.75
 11,BottomCap,austinclifton,114.00,124.50,188.50,151.50
-11,nicog01,officialmaje,104.25,78.25,112.75,114.50
+11,nicog01,officialmaje,104.25,77.50,112.75,114.50
 11,GlenM22,KingAbes,88.00,136.50,111.50,174.25
 11,treyclif3,nictrn,89.75,74.00,118.25,137.75
 12,officialmaje,GlenM22,91.00,100.50,116.00,126.75
@@ -67,3 +67,7 @@ week,home,away,home_pts,away_pts,home_best,away_best
 17,GlenM22,nictrn,64.50,119.25,79.00,132.50
 17,BottomCap,officialmaje,113.25,71.75,126.25,115.75
 17,KingAbes,nicog01,121.75,142.75,126.50,162.25
+18,KingAbes,GlenM22,89.75,92.75,150.75,126.25
+18,austinclifton,BottomCap,86.00,129.75,124.00,162.25
+18,nicog01,officialmaje,103.00,82.75,135.00,134.25
+18,treyclif3,nictrn,100.75,118.50,140.00,129.00
