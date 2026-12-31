@@ -2961,7 +2961,7 @@ week,manager,slot,player_id,player,pts,proj,min
 18,austinclifton,BN,3022,Sávio,0,,0
 18,austinclifton,BN,3653,Jaidon Anthony,17,10.26,73
 18,austinclifton,BN,5240,Xavi Simons,0,,0
-18,austinclifton,BN,10118,Junior Kroupi,3.5,,63
+18,austinclifton,BN,10118,Junior Kroupi,3,,63
 18,austinclifton,BN,10494,Trai Hume,2.25,3.44,90
 18,nicog01,DEF,4270,Maxim De Cuyper,5,8.62,68
 18,nicog01,DEF,10755,Tarik Muharemovic,12.25,7.21,90
@@ -2979,7 +2979,7 @@ week,manager,slot,player_id,player,pts,proj,min
 18,nicog01,BN,3516,Sepp van den Berg,18.75,5.94,90
 18,nicog01,BN,3667,Igor Thiago,23,8.66,90
 18,nicog01,BN,4891,Ousmane Diomande,0,3.96,0
-18,nicog01,BN,5448,Matias Fernandez-Pardo,4.5,6.79,80
+18,nicog01,BN,5448,Matias Fernandez-Pardo,4.5,6.79,81
 18,nicog01,BN,7590,Johan Manzambi,9,8.64,81
 18,nicog01,BN,7733,Hugo Ekitiké,0,,0
 18,nicog01,BN,7993,Zion Suzuki,2,3.39,90
@@ -3014,7 +3014,7 @@ week,manager,slot,player_id,player,pts,proj,min
 18,GlenM22,BN,4077,Thierno Barry,1,,11
 18,GlenM22,BN,1009,Murillo,5,3.63,90
 18,GlenM22,BN,1107,Ezri Konsa,0,4.38,1
-18,GlenM22,BN,1258,James McAtee,8,7.55,81
+18,GlenM22,BN,1258,James McAtee,7.5,7.55,81
 18,GlenM22,BN,1766,Harvey Barnes,26.5,6.61,89
 18,GlenM22,BN,1781,Bruno Guimarães,9,9.96,90
 18,GlenM22,BN,1825,Adam Smith,0,2.96,0
@@ -3070,7 +3070,7 @@ week,manager,slot,player_id,player,pts,proj,min
 18,nictrn,BN,2079,Lewis Dunk,0,,0
 18,nictrn,BN,2415,Martin Ødegaard,16,10.02,89
 18,nictrn,BN,3041,Yéremy Pino,4.5,8.27,90
-18,nictrn,BN,3644,Liam Delap,20,4.97,90
+18,nictrn,BN,3644,Liam Delap,18,4.97,90
 18,nictrn,BN,3950,Riccardo Calafiori,0,,0
 18,nictrn,BN,4269,Christos Tzolis,16,,84
 18,nictrn,BN,4361,Olivier Boscagli,0,,0
@@ -3112,8 +3112,8 @@ week,manager,slot,player_id,player,pts,proj,min
 18,KingAbes,BN,2876,Taylor Harwood-Bellis,-3.25,6.38,90
 18,KingAbes,BN,2959,Nobel Mendy,0,,0
 18,KingAbes,BN,4864,Florian Wirtz,36,9.61,90
-18,KingAbes,BN,5210,Malick Thiaw,14.75,,90
-18,KingAbes,BN,5242,António Silva,16.75,5.3,90
+18,KingAbes,BN,5210,Malick Thiaw,14.25,,90
+18,KingAbes,BN,5242,António Silva,17,5.3,90
 18,KingAbes,BN,6624,Rio Ngumoha,11,,45
 18,KingAbes,BN,7092,Kevin Danso,1.5,3.62,90
 18,KingAbes,BN,11576,Brian Brobbey,0,,0
